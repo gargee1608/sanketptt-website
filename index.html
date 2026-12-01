@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sanket PTT — Push-to-Talk · Real-Time Communication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --navy:#1a2a5e;
+  --navy-deep:#14224d;
+  --accent:#0d9f8a;
+  --accent-hot:#14b8a6;
+  --blue:#2f7ff0;
+  --blue-deep:#1a73f0;
+  --ink:#1e2b58;
+  --muted:#6b7a99;
+  --line:#d8e4f5;
+  --shadow:0 28px 70px rgba(40,80,160,.18);
+  --max:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  color:var(--ink);
+  background:#eaf5ff;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit}
+img,svg{display:block;max-width:100%}
+.wrap{width:min(100% - 40px, var(--max));margin-inline:auto}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:15px 26px;border-radius:999px;border:0;
+  font-weight:700;font-size:15.5px;cursor:pointer;
+  transition:transform .15s,box-shadow .15s,filter .15s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{
+  background:linear-gradient(180deg,var(--accent-hot),var(--accent));
+  color:#fff;box-shadow:0 14px 28px rgba(13,159,138,.35);
+}
+.btn-primary:hover{filter:brightness(1.05)}
+.btn-ghost{
+  background:#fff;color:var(--navy);border:1.5px solid var(--navy);
+  box-shadow:0 8px 20px rgba(40,80,160,.08);
+}
+.btn-navy{
+  background:linear-gradient(180deg,#243a78,#1a2a5e);
+  color:#fff;box-shadow:0 10px 24px rgba(26,42,94,.28);
+}
+.section{padding:88px 0}
+.section-head{text-align:center;max-width:640px;margin:0 auto 48px}
+.section-head .eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:999px;margin-bottom:14px;
+  background:rgba(255,255,255,.8);border:1px solid #fff;
+  font-size:12px;font-weight:700;letter-spacing:.06em;color:#3a4f85;
+}
+.section-head h2{
+  font-size:clamp(28px,3.5vw,40px);line-height:1.15;
+  letter-spacing:-.03em;margin-bottom:12px;color:var(--navy);
+}
+.section-head p{color:var(--muted);font-size:16.5px}
+
+/* ===== NAV ===== */
+.nav-shell{
+  position:sticky;top:0;z-index:50;padding:16px 0 0;
+  background:linear-gradient(180deg,rgba(234,245,255,.92),rgba(234,245,255,.7) 70%,transparent);
+  backdrop-filter:blur(10px);
+}
+.nav{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:10px 14px 10px 14px;
+  background:rgba(255,255,255,.78);
+  backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.9);
+  border-radius:999px;
+  box-shadow:0 10px 40px rgba(50,100,180,.12);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .mark{
+  width:42px;height:42px;flex:none;border-radius:50%;
+  object-fit:cover;display:block;
+  box-shadow:0 4px 12px rgba(34,180,34,.25);
+}
+.brand .name{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.brand .name b{color:var(--accent)}
+.phone-hd .logo img.mark{
+  width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none;
+}
+.links{display:flex;align-items:center;gap:26px;font-size:15px;font-weight:600;color:#33446f}
+.links a{display:inline-flex;align-items:center;gap:7px;transition:color .2s}
+.links a:hover,.links a.active{color:var(--blue-deep)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.online{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 14px;border-radius:999px;
+  background:#fff;border:1px solid #e6eef8;
+  font-size:13.5px;font-weight:700;color:#2a3a66;
+}
+.online i{
+  width:8px;height:8px;border-radius:50%;background:#22c55e;
+  box-shadow:0 0 0 4px rgba(34,197,94,.18);
+  animation:pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(34,197,94,.08)}}
+.menu-btn{
+  display:none;width:42px;height:42px;border-radius:50%;
+  border:1px solid var(--line);background:#fff;align-items:center;justify-content:center;
+}
+.mobile-links{
+  display:none;margin-top:10px;padding:14px;
+  background:rgba(255,255,255,.95);border-radius:22px;
+  border:1px solid #fff;box-shadow:0 12px 30px rgba(40,80,160,.12);
+}
+.mobile-links.open{display:grid;gap:8px}
+.mobile-links a{padding:12px 14px;border-radius:14px;font-weight:700;color:var(--navy)}
+.mobile-links a:hover{background:#eef5ff}
+
+/* ===== HERO ===== */
+.hero{
+  position:relative;
+  padding:28px 0 40px;
+  min-height:calc(100vh - 90px);
+  display:flex;align-items:center;
+  overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 520px at 18% 8%, #ffffff 0%, transparent 55%),
+    radial-gradient(700px 480px at 82% 20%, #cfe6ff 0%, transparent 50%),
+    linear-gradient(180deg,#eaf5ff 0%,#d4e9ff 55%,#c7e1ff 100%);
+}
+.hero-bg svg{position:absolute;inset:0;width:100%;height:100%}
+.hero-grid{
+  position:relative;z-index:1;
+  display:grid;
+  grid-template-columns:minmax(260px,340px) minmax(280px,1fr) minmax(240px,300px);
+  gap:28px;
+  align-items:center;
+}
+.hero-copy{text-align:center;padding:8px 8px 0}
+.badge{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:9px 16px;border-radius:999px;margin-bottom:18px;
+  background:rgba(255,255,255,.75);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 8px 24px rgba(50,100,180,.1);
+  font-size:11.5px;font-weight:700;letter-spacing:.06em;color:#3a4f85;
+}
+.hero-copy h1{
+  font-size:clamp(34px,4.2vw,52px);
+  line-height:1.08;font-weight:800;letter-spacing:-.035em;
+  color:var(--navy);margin-bottom:16px;
+}
+.hero-copy h1 em{font-style:normal;color:var(--accent)}
+.hero-copy > p{
+  font-size:16px;line-height:1.55;color:#5a6b93;
+  max-width:420px;margin:0 auto 26px;
+}
+.ctas{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+
+/* PTT Panel */
+.panel{
+  background:linear-gradient(165deg,rgba(255,255,255,.94),rgba(240,248,255,.8));
+  backdrop-filter:blur(22px);
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:32px;
+  box-shadow:var(--shadow);
+  padding:20px;
+  display:flex;flex-direction:column;gap:12px;
+  animation:floatY 6s ease-in-out infinite;
+  min-height:560px;
+}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.panel-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ch-select{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.ch-select small{font-weight:600;color:var(--muted)}
+.status-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 12px;border-radius:999px;
+  background:#edf7ef;color:#1f8a45;font-size:12.5px;font-weight:700;
+}
+.status-pill i{width:7px;height:7px;border-radius:50%;background:#22c55e}
+.meters{display:flex;align-items:center;justify-content:center;gap:16px}
+.meter{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#3d507f}
+.meter .dot{width:9px;height:9px;border-radius:50%}
+.meter .g{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.15)}
+.meter .b{background:#3b8af5;box-shadow:0 0 0 4px rgba(59,138,245,.15)}
+.meter .p{background:#8b5cf6;box-shadow:0 0 0 4px rgba(139,92,246,.15)}
+.ptt-wrap{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;padding:10px 0;
+}
+.rings{
+  position:absolute;width:250px;height:250px;border-radius:50%;
+  background:
+    radial-gradient(circle, transparent 42%, rgba(90,168,255,.12) 43%, rgba(90,168,255,.12) 48%, transparent 49%),
+    radial-gradient(circle, transparent 54%, rgba(90,168,255,.10) 55%, rgba(90,168,255,.10) 60%, transparent 61%),
+    radial-gradient(circle, transparent 66%, rgba(90,168,255,.08) 67%, rgba(90,168,255,.08) 72%, transparent 73%);
+  animation:ringPulse 3.2s ease-in-out infinite;pointer-events:none;
+}
+@keyframes ringPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.04);opacity:1}}
+.ptt{
+  position:relative;z-index:2;
+  width:190px;height:190px;border-radius:50%;border:0;cursor:pointer;
+  background:radial-gradient(circle at 35% 28%, #5aa8ff 0%, #2f7ff0 48%, #1a5fd4 100%);
+  box-shadow:0 22px 50px rgba(47,127,240,.45), inset 0 2px 0 rgba(255,255,255,.35);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:#fff;gap:10px;transition:transform .15s;
+}
+.ptt:active,.ptt.held{transform:scale(.96)}
+.ptt.held{box-shadow:0 12px 30px rgba(239,68,68,.45), inset 0 2px 0 rgba(255,255,255,.25)}
+.ptt.held .label{letter-spacing:.06em}
+.ptt .label{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-align:center;max-width:110px;line-height:1.25}
+.ready{margin-top:14px;text-align:center;z-index:2}
+.ready .wave{justify-content:center;height:36px;margin-bottom:6px}
+.ready span{font-size:13px;font-weight:600;color:#5a6b93}
+.ready.live span{color:#dc2626}
+.ready.live .wave i{animation:waveLive .45s ease-in-out infinite alternate}
+.tx-card.is-new{animation:cardIn .45s ease}
+@keyframes waveLive{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.panel-foot{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:12px;border-top:1px solid rgba(180,200,230,.35);
+}
+.settings{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 14px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;font-size:13px;font-weight:700;cursor:pointer;
+}
+.mic-toggle{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
+.toggle{
+  width:44px;height:24px;border-radius:999px;
+  background:linear-gradient(180deg,#34d399,#22c55e);position:relative;
+}
+.toggle::after{
+  content:"";position:absolute;top:2px;right:2px;
+  width:20px;height:20px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.18);
+}
+.wave{display:flex;align-items:center;gap:3px;height:56px}
+.wave i{
+  display:block;width:3.5px;border-radius:99px;flex:none;
+  background:linear-gradient(180deg,#7ec0ff,#2f7ff0);
+}
+.wave[data-shape="phone"]{gap:3.5px}
+.wave[data-shape="phone"] i{width:4px}
+
+/* Phone */
+.phone-col{position:relative;display:flex;justify-content:center}
+.phone-wrap{
+  width:min(100%,280px);
+  animation:floatPhone 7s ease-in-out infinite;
+  transform:none;
+}
+@keyframes floatPhone{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-10px)}
+}
+.phone{
+  background:#fff;border-radius:30px;overflow:hidden;
+  box-shadow:0 40px 80px rgba(30,60,140,.28), 0 0 0 8px rgba(255,255,255,.35);
+  display:flex;flex-direction:column;min-height:540px;
+}
+.phone-hd{
+  background:linear-gradient(180deg,#243a78,#1a2a5e);
+  color:#fff;padding:16px;display:flex;align-items:center;justify-content:space-between;
+}
+.phone-hd .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}
+.phone-hd .logo b{color:var(--accent)}
+.phone-body{
+  padding:14px;flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;
+  background:linear-gradient(180deg,#f7fbff,#eef5ff);
+  overflow:hidden;
+}
+.phone-ch{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:800}
+.phone-ch .on3{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#1f8a45}
+.phone-ch .on3 i{width:7px;height:7px;border-radius:50%;background:#22c55e}
+.pills{display:flex;gap:7px;flex-wrap:wrap}
+.pills span{
+  padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:700;
+  background:#e8eef8;color:#5a6b93;
+}
+.pills span.on{background:#2f7ff0;color:#fff;box-shadow:0 6px 14px rgba(47,127,240,.3)}
+.ch-feed{
+  display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;
+  overflow-x:hidden;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  padding-right:2px;
+  max-height:340px;
+}
+.ch-feed::-webkit-scrollbar{width:4px}
+.ch-feed::-webkit-scrollbar-thumb{background:#c5d4ea;border-radius:99px}
+.tx-card{
+  background:#fff;border:1px solid #e6ebf2;border-radius:14px;
+  padding:12px;display:flex;flex-direction:column;gap:8px;
+  box-shadow:0 4px 14px rgba(40,80,160,.06);
+  width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+}
+.tx-card.is-playing{border-color:#b7d4ff;box-shadow:0 0 0 3px rgba(47,127,240,.12)}
+.tx-head{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.tx-ico{
+  width:34px;height:34px;border-radius:50%;flex:none;
+  display:grid;place-items:center;background:#eef2f7;color:#64748b;
+}
+.tx-card.is-playing .tx-ico{background:#e8f1ff;color:#2f7ff0}
+.tx-who{min-width:0;flex:1;overflow:hidden}
+.tx-who .name{display:block;font-size:14px;font-weight:800;color:#1e3a6e;line-height:1.2}
+.tx-who .meta{display:block;font-size:11px;font-weight:600;color:#94a3b8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-player{
+  display:grid;
+  grid-template-columns:28px minmax(0,1fr) auto;
+  grid-template-areas:
+    "play seek seek"
+    "play time extras";
+  align-items:center;column-gap:8px;row-gap:6px;margin-top:2px;min-width:0;
+}
+.tx-play{
+  grid-area:play;width:28px;height:28px;border-radius:50%;border:0;cursor:pointer;
+  display:grid;place-items:center;background:#eef2f7;color:#334155;
+  transition:background .15s,color .15s;
+}
+.tx-play:hover,.tx-card.is-playing .tx-play{background:#2f7ff0;color:#fff}
+.tx-play svg{width:11px;height:11px}
+.tx-time{grid-area:time;font-size:10.5px;font-weight:700;color:#64748b}
+.tx-seek{
+  grid-area:seek;width:100%;min-width:0;height:4px;border-radius:99px;background:#e5eaf1;
+  position:relative;cursor:pointer;appearance:none;-webkit-appearance:none;border:0;padding:0;
+}
+.tx-seek::-webkit-slider-thumb{
+  -webkit-appearance:none;width:12px;height:12px;border-radius:50%;
+  background:#2f7ff0;border:2px solid #fff;box-shadow:0 1px 4px rgba(47,127,240,.45);cursor:pointer;
+}
+.tx-seek::-moz-range-thumb{
+  width:12px;height:12px;border-radius:50%;
+  background:#2f7ff0;border:2px solid #fff;box-shadow:0 1px 4px rgba(47,127,240,.45);cursor:pointer;
+}
+.tx-extras{grid-area:extras;display:flex;align-items:center;gap:4px;justify-self:end}
+.tx-vol,.tx-speed{
+  border:0;background:transparent;cursor:pointer;color:#64748b;padding:2px;
+  display:grid;place-items:center;flex:none;
+}
+.tx-speed{
+  font-size:10.5px;font-weight:800;color:#475569;
+  padding:3px 5px;border-radius:8px;background:#f1f5f9;
+}
+/* Feature strip under hero */
+.feat-strip{
+  position:relative;z-index:2;margin-top:8px;margin-bottom:20px;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:rgba(255,255,255,.88);backdrop-filter:blur(16px);
+  border:1px solid #fff;border-radius:999px;
+  box-shadow:0 16px 40px rgba(40,80,160,.12);
+  overflow:hidden;
+}
+.feat-strip .feat{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:22px 12px;color:var(--blue);
+}
+.feat-strip .feat + .feat{border-left:1px solid rgba(180,200,230,.45)}
+.feat-strip .feat span{font-size:13.5px;font-weight:700;line-height:1.25;color:var(--navy)}
+
+/* ===== ABOUT ===== */
+.about{background:linear-gradient(180deg,#dff0ff,#eef6ff)}
+.about-grid{
+  display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;
+}
+.about-copy h2{
+  font-size:clamp(28px,3.4vw,40px);letter-spacing:-.03em;line-height:1.15;
+  margin:12px 0 16px;color:var(--navy);
+}
+.about-copy p{color:var(--muted);font-size:16.5px;margin-bottom:18px}
+.about-points{display:grid;gap:12px;margin-top:22px}
+.about-points li{
+  list-style:none;display:flex;gap:12px;align-items:flex-start;
+  padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.75);
+  border:1px solid rgba(255,255,255,.95);
+}
+.about-points .ico{
+  width:36px;height:36px;border-radius:12px;flex:none;
+  display:grid;place-items:center;background:#e8f1ff;color:var(--blue-deep);
+}
+.about-points strong{display:block;font-size:14.5px;margin-bottom:2px}
+.about-points span{font-size:13.5px;color:var(--muted)}
+.about-visual{
+  background:linear-gradient(160deg,#fff, #eef5ff);
+  border-radius:32px;padding:28px;border:1px solid #fff;
+  box-shadow:var(--shadow);min-height:360px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:20px;
+}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{
+  text-align:center;padding:18px 10px;border-radius:20px;
+  background:rgba(255,255,255,.9);border:1px solid var(--line);
+}
+.stat b{display:block;font-size:28px;color:var(--blue-deep);letter-spacing:-.03em}
+.stat span{font-size:12.5px;font-weight:600;color:var(--muted)}
+
+/* ===== FEATURES ===== */
+.features{background:#f4f9ff}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feature{
+  padding:28px 24px;border-radius:28px;
+  background:rgba(255,255,255,.9);border:1px solid #fff;
+  box-shadow:0 14px 36px rgba(40,80,160,.08);
+  transition:transform .2s,box-shadow .2s;
+}
+.feature:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(40,80,160,.14)}
+.feature .ico{
+  width:52px;height:52px;border-radius:16px;margin-bottom:16px;
+  display:grid;place-items:center;background:#e8f1ff;color:var(--blue);
+}
+.feature h3{font-size:18px;margin-bottom:8px;color:var(--navy)}
+.feature p{font-size:14.5px;color:var(--muted)}
+
+/* ===== PRICING ===== */
+.pricing{background:linear-gradient(180deg,#eaf5ff,#dcebff)}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.price{
+  background:rgba(255,255,255,.92);border:1px solid #fff;border-radius:28px;
+  padding:28px 24px;box-shadow:0 14px 36px rgba(40,80,160,.08);
+  display:flex;flex-direction:column;
+}
+.price.featured{
+  background:linear-gradient(180deg,#243a78,#1a2a5e);color:#fff;
+  transform:translateY(-8px);box-shadow:0 24px 50px rgba(26,42,94,.3);
+}
+.price .plan{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.price.featured .plan{color:#9db4e8}
+.price .amount{font-size:40px;font-weight:800;letter-spacing:-.04em;margin-bottom:6px}
+.price .amount small{font-size:15px;font-weight:600;opacity:.7}
+.price .desc{font-size:14px;color:var(--muted);margin-bottom:20px;min-height:42px}
+.price.featured .desc{color:#c5d4f5}
+.price ul{list-style:none;display:grid;gap:10px;margin-bottom:24px;flex:1}
+.price li{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600}
+.price li svg{flex:none;margin-top:2px;color:#22c55e}
+.price.featured li svg{color:#7dd3a0}
+.price .btn{width:100%}
+.price.featured .btn-primary{background:#fff;color:var(--navy);box-shadow:none}
+.price.featured .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+
+/* ===== CONTACT ===== */
+.contact{background:#f7fbff}
+.contact-grid{
+  display:grid;grid-template-columns:1fr 1.1fr;gap:28px;
+  background:rgba(255,255,255,.85);border:1px solid #fff;border-radius:32px;
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.contact-info{padding:36px;background:linear-gradient(160deg,#243a78,#1a2a5e);color:#fff}
+.contact-info h2{font-size:32px;letter-spacing:-.03em;margin:10px 0 12px}
+.contact-info p{color:#c5d4f5;margin-bottom:24px}
+.contact-info .row{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
+.contact-info .row span{font-size:14.5px;font-weight:600}
+.contact-form{padding:36px;display:grid;gap:14px}
+.contact-form label{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--navy)}
+.contact-form input,.contact-form textarea,.contact-form select{
+  width:100%;padding:13px 14px;border-radius:14px;
+  border:1px solid var(--line);background:#f7fbff;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+.contact-form input:focus,.contact-form textarea:focus,.contact-form select:focus{
+  border-color:#8bb8f5;box-shadow:0 0 0 4px rgba(47,127,240,.12);
+}
+.contact-form textarea{min-height:120px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* ===== FOOTER ===== */
+footer{
+  background:var(--navy-deep);color:#c5d4f5;padding:48px 0 28px;
+}
+.footer-grid{
+  display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px;margin-bottom:36px;
+}
+footer .brand .name{color:#fff}
+footer h4{color:#fff;font-size:14px;margin-bottom:14px}
+footer ul{list-style:none;display:grid;gap:10px}
+footer a{font-size:14px;color:#9db4e8;transition:color .15s}
+footer a:hover{color:#fff}
+.footer-brand p{margin-top:12px;font-size:14px;max-width:280px;line-height:1.55}
+.footer-bottom{
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding-top:20px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width:1080px){
+  .hero-grid{grid-template-columns:1fr 1fr;gap:24px}
+  .hero-copy{grid-column:1 / -1;order:-1;padding-bottom:8px}
+  .phone-col{justify-content:flex-end}
+  .feat-strip{grid-template-columns:1fr 1fr;border-radius:28px}
+  .feat-strip .feat{justify-content:flex-start;padding:18px}
+  .feat-strip .feat:nth-child(odd){border-right:1px solid rgba(180,200,230,.45)}
+  .feat-strip .feat:nth-child(n+3){border-top:1px solid rgba(180,200,230,.45)}
+  .feat-strip .feat + .feat{border-left:none}
+  .about-grid,.contact-grid{grid-template-columns:1fr}
+  .feature-grid,.price-grid{grid-template-columns:1fr 1fr}
+  .price.featured{transform:none}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .links,.nav-right .online{display:none}
+  .menu-btn{display:inline-flex}
+  .hero{min-height:auto;padding-top:12px}
+  .hero-grid{grid-template-columns:1fr}
+  .panel{min-height:480px;animation:none}
+  .phone-wrap{animation:none;transform:none;width:min(100%,320px)}
+  .phone-col{justify-content:center}
+  .feat-strip{grid-template-columns:1fr;border-radius:24px}
+  .feat-strip .feat,.feat-strip .feat:nth-child(odd){border:none;border-bottom:1px solid rgba(180,200,230,.45)}
+  .feat-strip .feat:last-child{border-bottom:0}
+  .feature-grid,.price-grid,.stat-row,.form-row,.footer-grid{grid-template-columns:1fr}
+  .section{padding:64px 0}
+}
+</style>
+</head>
+<body>
+  <!-- NAV -->
+  <div class="nav-shell">
+    <div class="wrap">
+      <header class="nav">
+        <a class="brand" href="#home">
+          <img class="mark" src="assets/sanket-logo.jpg" width="42" height="42" alt="Sanket PTT logo" />
+          <span class="name">Sanket <b>PTT</b></span>
+        </a>
+        <nav class="links" aria-label="Primary">
+          <a class="active" href="#home"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg>Home</a>
+          <a href="#about">About</a>
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div class="nav-right">
+          <span class="online"><i></i>Online</span>
+          <button class="menu-btn" type="button" aria-label="Open menu" id="menuBtn">
+            <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="#1a2a5e" stroke-width="2.2" stroke-linecap="round"><path d="M1 1h16M1 7h16M1 13h16"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="mobile-links" id="mobileLinks">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-bg" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="w1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity=".55"/>
+            <stop offset="100%" stop-color="#b8d9ff" stop-opacity=".25"/>
+          </linearGradient>
+          <linearGradient id="w2" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9ecfff" stop-opacity=".35"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity=".15"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#w1)" d="M-40 180C180 40 380 260 560 200S900 40 1100 160s320 280 520 220c80-20 120-40 160-20v620H-40z"/>
+        <path fill="url(#w2)" d="M-40 420C140 300 360 520 560 460s380-220 620-140 300 260 500 200 180-80 220-40v500H-40z"/>
+      </svg>
+    </div>
+    <div class="wrap" style="width:min(100% - 40px, 1240px)">
+      <div class="hero-grid">
+        <!-- Left panel -->
+        <aside class="panel" aria-label="PTT control panel">
+          <div class="panel-top">
+            <div class="ch-select">
+              <small>Channel:</small> Security Team
+              <svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <span class="status-pill"><i></i>Online</span>
+          </div>
+          <div class="meters">
+            <span class="meter"><i class="dot g"></i>3 Online</span>
+            <span class="meter"><i class="dot b"></i>RX</span>
+            <span class="meter"><i class="dot p"></i>TX</span>
+          </div>
+          <div class="ptt-wrap">
+            <div class="rings" aria-hidden="true"></div>
+            <button class="ptt" type="button" aria-label="Press and hold to talk" id="pttBtn">
+              <svg class="mic" width="38" height="48" viewBox="0 0 42 54" fill="none">
+                <rect x="13" y="2" width="16" height="28" rx="8" fill="#fff"/>
+                <path d="M8 24a13 13 0 0 0 26 0" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M21 37v10M12 49h18" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+              </svg>
+              <span class="label">PRESS AND HOLD TO TALK</span>
+            </button>
+            <div class="ready">
+              <div class="wave" data-n="28" data-shape="desk" id="deskWave"></div>
+              <span id="pttStatus">Ready to transmit.</span>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <button class="settings" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke-linecap="round"/></svg>
+              Settings
+            </button>
+            <div class="mic-toggle">Mic On <span class="toggle" aria-hidden="true"></span></div>
+          </div>
+        </aside>
+
+        <!-- Center copy -->
+        <div class="hero-copy">
+          <div class="badge">
+            <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="9" cy="7" r="1.6" fill="currentColor" stroke="none"/>
+              <path d="M5.5 3.5a5 5 0 0 0 0 7M12.5 3.5a5 5 0 0 1 0 7M2.5 1a8.5 8.5 0 0 0 0 12M15.5 1a8.5 8.5 0 0 1 0 12"/>
+            </svg>
+            PUSH-TO-TALK • REAL-TIME COMMUNICATION
+          </div>
+          <h1>Say it Once.<br>It's <em>Heard</em>, and it's <em>Written</em>.</h1>
+          <p>Sanket PTT is a powerful radio communication platform that delivers crystal-clear voice, live transcription, and secure team channels — instantly.</p>
+          <div class="ctas">
+            <a class="btn btn-primary" href="#contact">Start Talking <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="#features">Learn More <span aria-hidden="true">▶</span></a>
+          </div>
+        </div>
+
+        <!-- Right phone -->
+        <div class="phone-col">
+          <div class="phone-wrap">
+            <div class="phone" aria-label="Mobile app preview">
+              <div class="phone-hd">
+                <div class="logo">
+                  <img class="mark" src="assets/sanket-logo.jpg" width="22" height="22" alt="" />
+                  Sanket <b>PTT</b>
+                </div>
+                <svg width="20" height="14" viewBox="0 0 22 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M1 2h20M1 8h20M1 14h20"/></svg>
+              </div>
+              <div class="phone-body">
+                <div class="phone-ch">
+                  <span>Security Team</span>
+                  <span class="on3"><i></i>3 Online</span>
+                </div>
+                <div class="pills"><span class="on">Security Team</span><span>Management</span><span>Support</span></div>
+                <div class="ch-feed" id="channelFeed">
+                  <article class="tx-card" data-text="Gate two is locked. Moving to the east wall." data-dur="8">
+                    <div class="tx-head">
+                      <div class="tx-ico" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M6 6a8 8 0 0 0 0 12M18 6a8 8 0 0 1 0 12"/></svg>
+                      </div>
+                      <div class="tx-who">
+                        <span class="name">Rahul Sharma</span>
+                        <span class="meta">12/1/2026, 2:14:08 PM · 8.0 s</span>
+                      </div>
+                    </div>
+                    <div class="tx-player">
+                      <button class="tx-play" type="button" aria-label="Play transmission from Rahul Sharma">
+                        <svg class="ico-play" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.5v9l8-4.5z"/></svg>
+                      </button>
+                      <input class="tx-seek" type="range" min="0" max="100" value="0" aria-label="Seek" />
+                      <span class="tx-time">0:00 / 0:08</span>
+                      <div class="tx-extras">
+                        <button class="tx-vol" type="button" aria-label="Volume" title="Volume">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke-linecap="round"/></svg>
+                        </button>
+                        <button class="tx-speed" type="button" aria-label="Playback speed">1.0x</button>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="tx-card" data-text="East gate clear. Standing by." data-dur="3">
+                    <div class="tx-head">
+                      <div class="tx-ico" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M6 6a8 8 0 0 0 0 12M18 6a8 8 0 0 1 0 12"/></svg>
+                      </div>
+                      <div class="tx-who">
+                        <span class="name">Anita Verma</span>
+                        <span class="meta">12/1/2026, 2:11:22 PM · 2.7 s</span>
+                      </div>
+                    </div>
+                    <div class="tx-player">
+                      <button class="tx-play" type="button" aria-label="Play transmission from Anita Verma">
+                        <svg class="ico-play" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.5v9l8-4.5z"/></svg>
+                      </button>
+                      <input class="tx-seek" type="range" min="0" max="100" value="0" aria-label="Seek" />
+                      <span class="tx-time">0:00 / 0:03</span>
+                      <div class="tx-extras">
+                        <button class="tx-vol" type="button" aria-label="Volume" title="Volume">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke-linecap="round"/></svg>
+                        </button>
+                        <button class="tx-speed" type="button" aria-label="Playback speed">1.0x</button>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feat-strip" aria-label="Key benefits">
+        <div class="feat">
+          <svg width="40" height="32" viewBox="0 0 46 38" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><circle cx="23" cy="19" r="5" fill="currentColor" stroke="none"/><path d="M15 11a11.5 11.5 0 0 0 0 16M31 11a11.5 11.5 0 0 1 0 16M9 5a20 20 0 0 0 0 28M37 5a20 20 0 0 1 0 28"/></svg>
+          <span>Real-Time<br>Communication</span>
+        </div>
+        <div class="feat">
+          <svg width="34" height="38" viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"><path d="M20 3 5 8.5v12C5 31 11.5 38 20 41.5 28.5 38 35 31 35 20.5v-12z"/><path d="M13 22l5 5 9-10" stroke-linecap="round"/></svg>
+          <span>Secure &amp; Encrypted<br>Connection</span>
+        </div>
+        <div class="feat">
+          <svg width="26" height="38" viewBox="0 0 30 44"><path d="M19 1 2 25h11l-3 18 18-26H16z" fill="currentColor"/></svg>
+          <span>Fast &amp; Reliable<br>Performance</span>
+        </div>
+        <div class="feat">
+          <svg width="38" height="34" viewBox="0 0 44 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"><rect x="3" y="3" width="38" height="26" rx="4"/><rect x="7.5" y="7.5" width="29" height="17" rx="1.5" fill="currentColor" stroke="none" opacity=".9"/><path d="M22 29v6M13 37h18" stroke-linecap="round"/></svg>
+          <span>Cross-Platform<br>Support</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section about" id="about">
+    <div class="wrap">
+      <div class="about-grid">
+        <div class="about-copy">
+          <div class="eyebrow" style="display:inline-flex;padding:8px 14px;border-radius:999px;background:#fff;font-size:12px;font-weight:700;letter-spacing:.06em;color:#3a4f85;margin-bottom:8px">ABOUT SANKET PTT</div>
+          <h2>Built for teams that can't afford a missed message.</h2>
+          <p>From security patrols to field operations, Sanket PTT turns every push-to-talk into clear audio and searchable text — so your team hears it once and keeps a written record.</p>
+          <ul class="about-points">
+            <li>
+              <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v10"/><path d="M8 9a8 8 0 0 0 8 0" stroke-linecap="round"/><circle cx="12" cy="18" r="2"/></svg></span>
+              <div><strong>Instant voice channels</strong><span>Press, speak, and reach the whole channel in real time.</span></div>
+            </li>
+            <li>
+              <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h10M4 18h14" stroke-linecap="round"/></svg></span>
+              <div><strong>Live transcription</strong><span>Every transmission is written automatically for audits and handovers.</span></div>
+            </li>
+            <li>
+              <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3 4 6v7c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/><path d="m9 12 2 2 4-4" stroke-linecap="round"/></svg></span>
+              <div><strong>Encrypted by default</strong><span>Secure channels designed for sensitive operational talk.</span></div>
+            </li>
+          </ul>
+        </div>
+        <div class="about-visual">
+          <div>
+            <div class="badge" style="margin-bottom:16px">Trusted for critical ops</div>
+            <h3 style="font-size:26px;letter-spacing:-.03em;margin-bottom:10px;color:var(--navy)">Radio clarity.<br>Digital memory.</h3>
+            <p style="color:var(--muted);font-size:15px">One platform for talk groups, presence, playback, and transcripts — on desktop and mobile.</p>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><b>&lt;1s</b><span>Talk latency</span></div>
+            <div class="stat"><b>99.9%</b><span>Uptime target</span></div>
+            <div class="stat"><b>24/7</b><span>Channel ready</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section features" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">FEATURES</div>
+        <h2>Everything your channel needs to stay in sync</h2>
+        <p>Voice, text, presence, and security — designed as one workflow, not a stack of apps.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="ico"><svg width="24" height="20" viewBox="0 0 46 38" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><circle cx="23" cy="19" r="5" fill="currentColor" stroke="none"/><path d="M15 11a11.5 11.5 0 0 0 0 16M31 11a11.5 11.5 0 0 1 0 16M9 5a20 20 0 0 0 0 28M37 5a20 20 0 0 1 0 28"/></svg></div>
+          <h3>Real-time PTT</h3>
+          <p>Low-latency push-to-talk with RX/TX indicators so everyone knows who is speaking.</p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg width="22" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h14" stroke-linecap="round"/></svg></div>
+          <h3>Voice to text</h3>
+          <p>Live transcripts keep a written trail of every transmission for reviews and reporting.</p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg width="22" height="24" viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 3 5 8.5v12C5 31 11.5 38 20 41.5 28.5 38 35 31 35 20.5v-12z"/><path d="M13 22l5 5 9-10" stroke-linecap="round"/></svg></div>
+          <h3>Secure channels</h3>
+          <p>Encrypted connections and channel controls for security, operations, and management teams.</p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="15" r="3"/><path d="M9 12v6M17 6v6" stroke-linecap="round"/></svg></div>
+          <h3>Multi-channel groups</h3>
+          <p>Switch between Security, Management, Support, and custom talk groups in one tap.</p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg width="22" height="20" viewBox="0 0 44 40" fill="none" stroke="currentColor" stroke-width="3.4"><rect x="3" y="3" width="38" height="26" rx="4"/><path d="M22 29v6M13 37h18" stroke-linecap="round"/></svg></div>
+          <h3>Cross-platform</h3>
+          <p>Use the same experience on desktop control rooms and phones in the field.</p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg width="18" height="24" viewBox="0 0 30 44"><path d="M19 1 2 25h11l-3 18 18-26H16z" fill="currentColor"/></svg></div>
+          <h3>Reliable performance</h3>
+          <p>Optimized for fast connect, stable audio, and clear presence across your whole team.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="section pricing" id="pricing">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">PRICING</div>
+        <h2>Simple plans for every team size</h2>
+        <p>Start with a small channel and scale as your operation grows.</p>
+      </div>
+      <div class="price-grid">
+        <div class="price">
+          <div class="plan">Starter</div>
+          <div class="amount">₹999 <small>/ mo</small></div>
+          <p class="desc">For small teams getting started with secure PTT.</p>
+          <ul>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 10 users</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>2 channels</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Live transcription</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Mobile + desktop</li>
+          </ul>
+          <a class="btn btn-ghost" href="#contact">Get Started</a>
+        </div>
+        <div class="price featured">
+          <div class="plan">Business</div>
+          <div class="amount">₹2,499 <small>/ mo</small></div>
+          <p class="desc">Best for security and operations teams on duty.</p>
+          <ul>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 50 users</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited channels</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Encrypted talk groups</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Priority support</li>
+          </ul>
+          <a class="btn btn-primary" href="#contact">Start Talking</a>
+        </div>
+        <div class="price">
+          <div class="plan">Enterprise</div>
+          <div class="amount">Custom</div>
+          <p class="desc">Advanced controls, SLA, and deployment options.</p>
+          <ul>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited users</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Admin &amp; audit tools</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>SSO &amp; integrations</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Dedicated success manager</li>
+          </ul>
+          <a class="btn btn-ghost" href="#contact">Contact Sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="section contact" id="contact">
+    <div class="wrap">
+      <div class="contact-grid">
+        <div class="contact-info">
+          <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#9db4e8">CONTACT</div>
+          <h2>Ready to start talking?</h2>
+          <p>Tell us about your team and we’ll help you set up Sanket PTT for your channels.</p>
+          <div class="row">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7ec0ff" stroke-width="2"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6" stroke-linecap="round"/></svg>
+            <span>hello@sanketptt.com</span>
+          </div>
+          <div class="row">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7ec0ff" stroke-width="2"><path d="M6 3h3l2 6-2 1a12 12 0 0 0 5 5l1-2 6 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>
+            <span>+91 98765 43210</span>
+          </div>
+          <div class="row">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7ec0ff" stroke-width="2"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <span>Sensepart Technologies, India</span>
+          </div>
+        </div>
+        <form class="contact-form" action="#" method="post" onsubmit="event.preventDefault(); this.reset(); alert('Thanks! We will get back to you shortly.');">
+          <div class="form-row">
+            <label>Full name<input type="text" name="name" placeholder="Your name" required /></label>
+            <label>Work email<input type="email" name="email" placeholder="you@company.com" required /></label>
+          </div>
+          <div class="form-row">
+            <label>Company<input type="text" name="company" placeholder="Organization" /></label>
+            <label>Team size
+              <select name="size">
+                <option>1–10</option>
+                <option>11–50</option>
+                <option>51–200</option>
+                <option>200+</option>
+              </select>
+            </label>
+          </div>
+          <label>Message<textarea name="message" placeholder="Tell us how your team communicates today..." required></textarea></label>
+          <button class="btn btn-primary" type="submit" style="justify-self:start">Send Message →</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#home">
+            <img class="mark" src="assets/sanket-logo.jpg" width="42" height="42" alt="Sanket PTT logo" />
+            <span class="name">Sanket <b>PTT</b></span>
+          </a>
+          <p>Push-to-talk that is heard — and written — for modern security and operations teams.</p>
+        </div>
+        <div>
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#about">About</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#about">About us</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="#contact">Support</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#">Privacy</a></li>
+            <li><a href="#">Terms</a></li>
+            <li><a href="#">Security</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Sensepart Technologies. All rights reserved.</span>
+        <span>Push-to-Talk · Real-Time Communication</span>
+      </div>
+    </div>
+  </footer>
+
+<script>
+// waveforms
+document.querySelectorAll('.wave').forEach(w=>{
+  const n=+w.dataset.n, phone=w.dataset.shape==='phone';
+  for(let i=0;i<n;i++){
+    const t=i/(n-1), env=phone? (0.35+0.65*Math.pow(Math.sin(Math.PI*t),0.7)) : Math.pow(Math.sin(Math.PI*t),1.6);
+    const j=phone? (0.55+0.45*Math.abs(Math.sin(i*1.7)*Math.cos(i*.53))) : (0.5+0.5*Math.abs(Math.cos(i*1.3)));
+    const h=Math.max(phone?8:5, env*j*(phone?56:34));
+    const b=document.createElement('i'); b.style.height=h.toFixed(1)+'px'; w.appendChild(b);
+  }
+});
+
+// Channel transmission cards — playable audio like PTT feed
+const iconPlay='<path d="M3 1.5v9l8-4.5z"/>';
+const iconStop='<rect x="2.5" y="2.5" width="7" height="7" rx="1"/>';
+let activeCard=null;
+let progressTimer=null;
+let rates=[1,1.25,1.5,0.75];
+
+function fmt(sec){
+  const s=Math.max(0,Math.floor(sec));
+  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+}
+
+let activeAudio=null;
+
+function stopCard(card){
+  if(!card) return;
+  if(window.speechSynthesis) speechSynthesis.cancel();
+  if(activeAudio){ activeAudio.pause(); activeAudio=null; }
+  clearInterval(progressTimer); progressTimer=null;
+  card.classList.remove('is-playing');
+  const playSvg=card.querySelector('.ico-play');
+  if(playSvg) playSvg.innerHTML=iconPlay;
+  const dur=+card.dataset.dur||3;
+  card.querySelector('.tx-time').textContent='0:00 / '+fmt(dur);
+  card.querySelector('.tx-seek').value=0;
+  if(activeCard===card) activeCard=null;
+}
+
+function playCard(card){
+  if(activeCard && activeCard!==card) stopCard(activeCard);
+  if(activeCard===card){ stopCard(card); return; }
+
+  const dur=+card.dataset.dur||3;
+  const audioUrl=card.dataset.audio||'';
+  const text=card.dataset.text||'';
+  const speedBtn=card.querySelector('.tx-speed');
+  const rate=parseFloat(speedBtn?.dataset.rate||'1')||1;
+  const seek=card.querySelector('.tx-seek');
+  const timeEl=card.querySelector('.tx-time');
+  const playSvg=card.querySelector('.ico-play');
+
+  activeCard=card;
+  card.classList.add('is-playing');
+  if(playSvg) playSvg.innerHTML=iconStop;
+  timeEl.textContent=fmt(0)+' / '+fmt(dur);
+  seek.value=0;
+
+  if(audioUrl){
+    const audio=new Audio(audioUrl);
+    activeAudio=audio;
+    audio.playbackRate=rate;
+    audio.play().catch(()=>stopCard(card));
+    audio.addEventListener('ended',()=>stopCard(card));
+    audio.addEventListener('error',()=>stopCard(card));
+    clearInterval(progressTimer);
+    progressTimer=setInterval(()=>{
+      if(!audio.duration || !isFinite(audio.duration)) return;
+      const t=audio.currentTime;
+      const d=audio.duration||dur;
+      seek.value=Math.min(100,(t/d)*100);
+      timeEl.textContent=fmt(t)+' / '+fmt(d);
+    },100);
+    seek.oninput=()=>{
+      if(audio.duration && isFinite(audio.duration)){
+        audio.currentTime=(seek.value/100)*audio.duration;
+      }
+    };
+    return;
+  }
+
+  if(!window.speechSynthesis){
+    alert('Playback is not supported in this browser.');
+    stopCard(card);
+    return;
+  }
+  const utter=new SpeechSynthesisUtterance(text);
+  utter.rate=rate; utter.pitch=1; utter.volume=1;
+  const voices=speechSynthesis.getVoices();
+  const pick=voices.find(v=>/^en/i.test(v.lang))||voices[0];
+  if(pick) utter.voice=pick;
+  utter.onend=()=>stopCard(card);
+  utter.onerror=()=>stopCard(card);
+  speechSynthesis.speak(utter);
+
+  let t=0;
+  clearInterval(progressTimer);
+  progressTimer=setInterval(()=>{
+    t+=0.1*rate;
+    if(t>=dur){ t=dur; }
+    seek.value=Math.min(100,(t/dur)*100);
+    timeEl.textContent=fmt(t)+' / '+fmt(dur);
+    if(t>=dur) clearInterval(progressTimer);
+  },100);
+}
+
+function wireCard(card){
+  const play=card.querySelector('.tx-play');
+  const speed=card.querySelector('.tx-speed');
+  const seek=card.querySelector('.tx-seek');
+  play.addEventListener('click',e=>{ e.stopPropagation(); playCard(card); });
+  speed.addEventListener('click',e=>{
+    e.stopPropagation();
+    const cur=parseFloat(speed.dataset.rate||'1')||1;
+    const idx=rates.indexOf(cur);
+    const next=rates[(idx+1)%rates.length];
+    speed.dataset.rate=String(next);
+    speed.textContent=next.toFixed(1)+'x';
+    if(activeAudio && activeCard===card) activeAudio.playbackRate=next;
+  });
+  seek.addEventListener('input',e=>{
+    e.stopPropagation();
+    const dur=+card.dataset.dur||3;
+    const t=(seek.value/100)*dur;
+    card.querySelector('.tx-time').textContent=fmt(t)+' / '+fmt(dur);
+  });
+}
+
+document.querySelectorAll('.tx-card').forEach(wireCard);
+if(window.speechSynthesis){
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+}
+
+function metaNow(sec){
+  const d=new Date();
+  const date=d.toLocaleDateString('en-US');
+  const time=d.toLocaleTimeString('en-US');
+  return date+', '+time+' · '+sec.toFixed(1)+' s';
+}
+
+function createTxCard({name, audioUrl, duration}){
+  const dur=Math.max(1, Math.round(duration));
+  const card=document.createElement('article');
+  card.className='tx-card is-new';
+  card.dataset.audio=audioUrl;
+  card.dataset.dur=String(dur);
+  card.innerHTML=`
+    <div class="tx-head">
+      <div class="tx-ico" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M6 6a8 8 0 0 0 0 12M18 6a8 8 0 0 1 0 12"/></svg>
+      </div>
+      <div class="tx-who">
+        <span class="name">${name}</span>
+        <span class="meta">${metaNow(duration)}</span>
+      </div>
+    </div>
+    <div class="tx-player">
+      <button class="tx-play" type="button" aria-label="Play transmission from ${name}">
+        <svg class="ico-play" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.5v9l8-4.5z"/></svg>
+      </button>
+      <input class="tx-seek" type="range" min="0" max="100" value="0" aria-label="Seek" />
+      <span class="tx-time">0:00 / ${fmt(dur)}</span>
+      <div class="tx-extras">
+        <button class="tx-vol" type="button" aria-label="Volume" title="Volume">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke-linecap="round"/></svg>
+        </button>
+        <button class="tx-speed" type="button" aria-label="Playback speed">1.0x</button>
+      </div>
+    </div>`;
+  wireCard(card);
+  return card;
+}
+
+// PTT press-and-hold → record → save into phone channel feed
+const ptt=document.getElementById('pttBtn');
+const pttStatus=document.getElementById('pttStatus');
+const readyBox=document.querySelector('.ready');
+const channelFeed=document.getElementById('channelFeed');
+const pttLabel=ptt.querySelector('.label');
+let mediaStream=null, mediaRecorder=null, chunks=[], recStart=0, recording=false;
+
+async function startPttRecord(e){
+  e.preventDefault();
+  if(recording) return;
+  ptt.classList.add('held');
+  pttLabel.textContent='TRANSMITTING…';
+  readyBox.classList.add('live');
+  pttStatus.textContent='Recording… release to save.';
+  try{
+    if(!mediaStream){
+      mediaStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    }
+    chunks=[];
+    const mime=MediaRecorder.isTypeSupported('audio/webm')?'audio/webm': '';
+    mediaRecorder=mime?new MediaRecorder(mediaStream,{mimeType:mime}):new MediaRecorder(mediaStream);
+    mediaRecorder.ondataavailable=ev=>{ if(ev.data && ev.data.size) chunks.push(ev.data); };
+    mediaRecorder.onstop=()=>{
+      const elapsed=Math.max(0.5,(Date.now()-recStart)/1000);
+      if(!chunks.length){
+        pttStatus.textContent='No audio captured. Try again.';
+        return;
+      }
+      const blob=new Blob(chunks,{type:mediaRecorder.mimeType||'audio/webm'});
+      const url=URL.createObjectURL(blob);
+      const card=createTxCard({name:'You', audioUrl:url, duration:elapsed});
+      channelFeed.prepend(card);
+      channelFeed.scrollTop=0;
+      pttStatus.textContent='Saved to channel.';
+      setTimeout(()=>{ if(!recording) pttStatus.textContent='Ready to transmit.'; },1800);
+    };
+    recStart=Date.now();
+    recording=true;
+    mediaRecorder.start();
+  }catch(err){
+    recording=false;
+    ptt.classList.remove('held');
+    readyBox.classList.remove('live');
+    pttLabel.textContent='PRESS AND HOLD TO TALK';
+    pttStatus.textContent='Mic permission needed to record.';
+    console.warn(err);
+  }
+}
+
+function stopPttRecord(){
+  ptt.classList.remove('held');
+  pttLabel.textContent='PRESS AND HOLD TO TALK';
+  readyBox.classList.remove('live');
+  if(!recording || !mediaRecorder) return;
+  recording=false;
+  if(mediaRecorder.state!=='inactive') mediaRecorder.stop();
+  else pttStatus.textContent='Ready to transmit.';
+}
+
+ptt.addEventListener('pointerdown',startPttRecord);
+ptt.addEventListener('pointerup',stopPttRecord);
+ptt.addEventListener('pointerleave',stopPttRecord);
+ptt.addEventListener('pointercancel',stopPttRecord);
+ptt.addEventListener('contextmenu',e=>e.preventDefault());
+// mobile menu
+const menuBtn=document.getElementById('menuBtn');
+const mobileLinks=document.getElementById('mobileLinks');
+menuBtn.addEventListener('click',()=>mobileLinks.classList.toggle('open'));
+mobileLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>mobileLinks.classList.remove('open')));
+
+// active nav on scroll
+const sections=[...document.querySelectorAll('section[id]')];
+const navLinks=[...document.querySelectorAll('.links a')];
+const setActive=()=>{
+  const y=scrollY+120;
+  let current=sections[0]?.id;
+  sections.forEach(s=>{ if(s.offsetTop<=y) current=s.id; });
+  navLinks.forEach(a=>a.classList.toggle('active', a.getAttribute('href')==='#'+current));
+};
+addEventListener('scroll',setActive,{passive:true}); setActive();
+</script>
+</body>
+</html>

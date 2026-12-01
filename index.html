@@ -1079,6 +1079,9 @@ if(window.speechSynthesis){
   speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
 }
 
+const REC_KEY='sanketptt_recordings';
+const REC_MAX=12;
+
 function metaNow(sec){
   const d=new Date();
   const date=d.toLocaleDateString('en-US');
@@ -1086,12 +1089,36 @@ function metaNow(sec){
   return date+', '+time+' · '+sec.toFixed(1)+' s';
 }
 
-function createTxCard({name, audioUrl, duration}){
+function loadSavedRecordings(){
+  try{ return JSON.parse(localStorage.getItem(REC_KEY)||'[]'); }
+  catch{ return []; }
+}
+
+function saveRecordingsList(list){
+  try{ localStorage.setItem(REC_KEY, JSON.stringify(list.slice(0,REC_MAX))); }
+  catch(err){
+    try{ localStorage.setItem(REC_KEY, JSON.stringify(list.slice(0,4))); }
+    catch(e){ console.warn('Could not persist recordings', e); }
+  }
+}
+
+function blobToDataUrl(blob){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+function createTxCard({name, audioUrl, duration, meta, animate=true}){
   const dur=Math.max(1, Math.round(duration));
   const card=document.createElement('article');
-  card.className='tx-card is-new';
+  card.className='tx-card'+(animate?' is-new':'');
   card.dataset.audio=audioUrl;
   card.dataset.dur=String(dur);
+  card.dataset.saved='1';
+  const metaText=meta||metaNow(duration);
   card.innerHTML=`
     <div class="tx-head">
       <div class="tx-ico" aria-hidden="true">
@@ -1099,7 +1126,7 @@ function createTxCard({name, audioUrl, duration}){
       </div>
       <div class="tx-who">
         <span class="name">${name}</span>
-        <span class="meta">${metaNow(duration)}</span>
+        <span class="meta">${metaText}</span>
       </div>
     </div>
     <div class="tx-player">
@@ -1127,6 +1154,21 @@ const channelFeed=document.getElementById('channelFeed');
 const pttLabel=ptt.querySelector('.label');
 let mediaStream=null, mediaRecorder=null, chunks=[], recStart=0, recording=false;
 
+// Restore saved recordings after refresh (newest first, above demo cards)
+(function restoreRecordings(){
+  const saved=loadSavedRecordings();
+  if(!saved.length) return;
+  saved.slice().reverse().forEach(rec=>{
+    channelFeed.prepend(createTxCard({
+      name:rec.name||'You',
+      audioUrl:rec.audio,
+      duration:rec.duration||1,
+      meta:rec.meta,
+      animate:false
+    }));
+  });
+})();
+
 async function startPttRecord(e){
   e.preventDefault();
   if(recording) return;
@@ -1142,17 +1184,26 @@ async function startPttRecord(e){
     const mime=MediaRecorder.isTypeSupported('audio/webm')?'audio/webm': '';
     mediaRecorder=mime?new MediaRecorder(mediaStream,{mimeType:mime}):new MediaRecorder(mediaStream);
     mediaRecorder.ondataavailable=ev=>{ if(ev.data && ev.data.size) chunks.push(ev.data); };
-    mediaRecorder.onstop=()=>{
+    mediaRecorder.onstop=async ()=>{
       const elapsed=Math.max(0.5,(Date.now()-recStart)/1000);
       if(!chunks.length){
         pttStatus.textContent='No audio captured. Try again.';
         return;
       }
       const blob=new Blob(chunks,{type:mediaRecorder.mimeType||'audio/webm'});
-      const url=URL.createObjectURL(blob);
-      const card=createTxCard({name:'You', audioUrl:url, duration:elapsed});
+      let dataUrl;
+      try{ dataUrl=await blobToDataUrl(blob); }
+      catch{
+        pttStatus.textContent='Could not save recording.';
+        return;
+      }
+      const meta=metaNow(elapsed);
+      const card=createTxCard({name:'You', audioUrl:dataUrl, duration:elapsed, meta, animate:true});
       channelFeed.prepend(card);
       channelFeed.scrollTop=0;
+      const list=loadSavedRecordings();
+      list.unshift({name:'You', audio:dataUrl, duration:elapsed, meta, id:Date.now()});
+      saveRecordingsList(list);
       pttStatus.textContent='Saved to channel.';
       setTimeout(()=>{ if(!recording) pttStatus.textContent='Ready to transmit.'; },1800);
     };

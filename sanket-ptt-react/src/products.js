@@ -19,7 +19,7 @@
 // ─────────────────────────────────────────────────────────────
 export const PRODUCTS = [
   {
-    name: 'Sanket PTT App',
+    name: 'Sanket PTT Cloud',
     tagline: 'Push-to-talk for Android & iOS',
     image: '',
     badge: 'Popular',

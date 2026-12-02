@@ -1,0 +1,81 @@
+name: Deploy to Hostinger (VPS SSH)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Pushes from "Promote production to main" use GITHUB_TOKEN and do not fire push workflows.
+  workflow_run:
+    workflows: ["Promote production to main"]
+    types: [completed]
+
+concurrency:
+  group: deploy-hostinger-vps
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    if: >
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: sanket-ptt-react/package-lock.json
+
+      - name: Install dependencies
+        working-directory: sanket-ptt-react
+        run: npm ci
+
+      - name: Build
+        working-directory: sanket-ptt-react
+        run: npm run build
+
+      - name: Install SSH key
+        env:
+          SSH_PORT: ${{ secrets.SSH_PORT || 22 }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${SSH_PORT}" "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null || true
+
+      - name: Rsync build to live site and /opt
+        env:
+          SSH_PORT: ${{ secrets.SSH_PORT || 22 }}
+          SSH_TARGET: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
+          RSYNC_RSH: ssh -i ~/.ssh/deploy_key -p ${{ secrets.SSH_PORT || 22 }} -o StrictHostKeyChecking=accept-new
+        run: |
+          # Do not use --delete: /var/www/sanket/html has other apps and legacy paths.
+          rsync -avz \
+            -e "$RSYNC_RSH" \
+            sanket-ptt-react/dist/ \
+            "$SSH_TARGET:/var/www/sanket/html/"
+          rsync -avz \
+            -e "$RSYNC_RSH" \
+            sanket-ptt-react/dist/ \
+            "$SSH_TARGET:/opt/sanketptt-website/sanket-ptt-react/dist/"
+
+      - name: Fix ownership and restart web container
+        env:
+          SSH_PORT: ${{ secrets.SSH_PORT || 22 }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT}" -o StrictHostKeyChecking=accept-new \
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            'set -e
+            chown 1001:1001 /var/www/sanket/html/index.html
+            chown 1001:1001 /var/www/sanket/html/assets/sanket-logo.jpg 2>/dev/null || true
+            for f in /var/www/sanket/html/assets/index-*.js /var/www/sanket/html/assets/index-*.css; do
+              [ -e "$f" ] && chown 1001:1001 "$f"
+            done
+            docker restart sanket-web'

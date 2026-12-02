@@ -58,11 +58,7 @@ export const PRODUCTS = [
     details:
       'A durable handheld with a dedicated PTT button, built for long shifts on patrol and in the field.',
     features: ['Dedicated PTT button', 'All-day battery', 'Dust & splash resistant'],
-    specs: [
-      { label: 'Battery', value: 'All-day' },
-      { label: 'Network', value: '4G / Wi-Fi' },
-      { label: 'Build', value: 'Rugged' },
-    ],
+    specs: [],
     price: '',
     cta: 'Enquire now',
   },

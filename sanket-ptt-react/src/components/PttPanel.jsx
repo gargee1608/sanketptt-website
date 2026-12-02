@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
 import { metaNow, recordingToItem, waveHeights } from '../lib/utils.js';
 import { saveRecording } from '../lib/recordingStore.js';
+import { RELAY_PUBLIC_CHANNEL_NAME } from '../config.js';
 
-// Press-and-hold push-to-talk panel. Holding the button records audio;
-// releasing it saves the recording and adds it to the channel feed.
-export default function PttPanel({ onRecorded }) {
+// Press-and-hold push-to-talk panel. Holding the button transmits live to the
+// relay channel and records audio; releasing it stops transmitting and saves
+// the recording to the channel feed.
+export default function PttPanel({ onRecorded, relay }) {
   const [held, setHeld] = useState(false);
   const [live, setLive] = useState(false);
   const [status, setStatus] = useState('Ready to transmit.');
@@ -27,6 +29,7 @@ export default function PttPanel({ onRecorded }) {
     setHeld(true);
     setLive(true);
     setStatus('Recording… release to save.');
+    relay.press();
 
     try {
       if (!streamRef.current) {
@@ -79,6 +82,7 @@ export default function PttPanel({ onRecorded }) {
   }
 
   function stopRecord() {
+    relay.release();
     pressingRef.current = false;
     setHeld(false);
     setLive(false);
@@ -94,19 +98,20 @@ export default function PttPanel({ onRecorded }) {
     <aside className="panel" aria-label="PTT control panel">
       <div className="panel-top">
         <div className="ch-select">
-          <small>Channel:</small> Security Team
+          <small>Channel:</small> {RELAY_PUBLIC_CHANNEL_NAME}
           <svg width="12" height="8" viewBox="0 0 12 8">
             <path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </div>
         <span className="status-pill">
-          <i></i>Online
+          <i></i>{relay.link === 'online' ? 'Online' : relay.link === 'error' ? 'Unavailable' : 'Connecting'}
         </span>
       </div>
 
       <div className="meters">
         <span className="meter">
-          <i className="dot g"></i>3 Online
+          <i className="dot g"></i>
+          {relay.onlineCount == null ? '…' : `${relay.onlineCount} Online`}
         </span>
         <span className="meter">
           <i className="dot b"></i>RX
@@ -141,7 +146,7 @@ export default function PttPanel({ onRecorded }) {
               <i key={i} style={{ height: h }} />
             ))}
           </div>
-          <span>{status}</span>
+          <span>{relay.message || status}</span>
         </div>
       </div>
 

@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react';
 import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
-import About from './components/About.jsx';
-import Features from './components/Features.jsx';
-import Pricing from './components/Pricing.jsx';
-import Contact from './components/Contact.jsx';
 import Footer from './components/Footer.jsx';
 import ProductPage from './components/ProductPage.jsx';
 
@@ -31,17 +27,7 @@ export default function App() {
   return (
     <>
       <Nav isProduct={isProduct} />
-      {isProduct ? (
-        <ProductPage />
-      ) : (
-        <>
-          <Hero />
-          <About />
-          <Features />
-          <Pricing />
-          <Contact />
-        </>
-      )}
+      {isProduct ? <ProductPage /> : <Hero />}
       <Footer />
     </>
   );

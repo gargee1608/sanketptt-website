@@ -16,7 +16,7 @@ export default function Contact() {
             </div>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.08em', color: '#9db4e8' }}>CONTACT</div>
             <h2>Ready to start talking?</h2>
-            <p>Gargee Tell us about your team and we’ll help you set up Sanket PTT for your channels.</p>
+            <p>Tell us about your team and we’ll help you set up Sanket PTT for your channels.</p>
             <div className="row">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7ec0ff" strokeWidth="2">
                 <path d="M4 6h16v12H4z" />

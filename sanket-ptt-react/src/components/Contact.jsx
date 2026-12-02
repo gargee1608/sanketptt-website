@@ -1,4 +1,4 @@
-export default function Contact() {
+export default function Contact({ title }) {
   function handleSubmit(e) {
     e.preventDefault();
     e.currentTarget.reset();
@@ -8,6 +8,11 @@ export default function Contact() {
   return (
     <section className="section contact" id="contact">
       <div className="wrap">
+        {title && (
+          <header className="page-title">
+            <h1>{title}</h1>
+          </header>
+        )}
         <div className="contact-grid">
           <div className="contact-info">
             <div style={{ marginBottom: 28, paddingBottom: 24, borderBottom: '1px solid rgba(157,180,232,.25)' }}>

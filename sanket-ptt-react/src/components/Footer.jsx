@@ -1,10 +1,10 @@
-export default function Footer() {
+export default function Footer({ onHome }) {
   return (
     <footer>
       <div className="wrap">
         <div className="footer-grid">
           <div className="footer-brand">
-            <a className="brand" href="#home">
+            <a className="brand" href="/" onClick={onHome}>
               <img className="mark" src="/assets/sanket-logo.jpg" width="42" height="42" alt="Sanket PTT logo" />
               <span className="name">
                 Sanket <b>PTT</b>
@@ -16,7 +16,7 @@ export default function Footer() {
             <h4>Product</h4>
             <ul>
               <li>
-                <a href="#features">Features</a>
+                <a href="#/features">Features</a>
               </li>
               <li>
                 <a href="#pricing">Pricing</a>
@@ -33,10 +33,10 @@ export default function Footer() {
                 <a href="#/product">Product</a>
               </li>
               <li>
-                <a href="#contact">Contact</a>
+                <a href="#/contact">Contact</a>
               </li>
               <li>
-                <a href="#contact">Support</a>
+                <a href="#/contact">Support</a>
               </li>
             </ul>
           </div>

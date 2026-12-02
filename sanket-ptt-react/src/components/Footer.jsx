@@ -22,7 +22,7 @@ export default function Footer() {
                 <a href="#pricing">Pricing</a>
               </li>
               <li>
-                <a href="#about">About</a>
+                <a href="#/product">Product</a>
               </li>
             </ul>
           </div>
@@ -30,7 +30,7 @@ export default function Footer() {
             <h4>Company</h4>
             <ul>
               <li>
-                <a href="#about">About us</a>
+                <a href="#/product">Product</a>
               </li>
               <li>
                 <a href="#contact">Contact</a>

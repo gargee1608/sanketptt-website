@@ -1,0 +1,69 @@
+export default function Contact() {
+  function handleSubmit(e) {
+    e.preventDefault();
+    e.currentTarget.reset();
+    alert('Thanks! We will get back to you shortly.');
+  }
+
+  return (
+    <section className="section contact" id="contact">
+      <div className="wrap">
+        <div className="contact-grid">
+          <div className="contact-info">
+            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.08em', color: '#9db4e8' }}>CONTACT</div>
+            <h2>Ready to start talking?</h2>
+            <p>Tell us about your team and we’ll help you set up Sanket PTT for your channels.</p>
+            <div className="row">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7ec0ff" strokeWidth="2">
+                <path d="M4 6h16v12H4z" />
+                <path d="m4 7 8 6 8-6" strokeLinecap="round" />
+              </svg>
+              <span>akshat@sanketptt.com</span>
+            </div>
+            <div className="row">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7ec0ff" strokeWidth="2">
+                <path d="M6 3h3l2 6-2 1a12 12 0 0 0 5 5l1-2 6 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" />
+              </svg>
+              <span>+91 99982 99023</span>
+            </div>
+            <div className="row">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7ec0ff" strokeWidth="2">
+                <path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+              <span>713 Samanvay Silver, Akota, Vadodara, Gujarat, India</span>
+            </div>
+            <div style={{ marginTop: 28, paddingTop: 24, borderTop: '1px solid rgba(157,180,232,.25)' }}>
+              <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>Canberra Vision AI Systems</div>
+              <p style={{ marginBottom: 0, fontSize: 14 }}>Sanket is designed for teams that need dependable communication, clear records and practical speech intelligence.</p>
+            </div>
+          </div>
+
+          <form className="contact-form" onSubmit={handleSubmit}>
+            <div className="form-row">
+              <label>
+                Full name
+                <input type="text" name="name" placeholder="Your name" required />
+              </label>
+              <label>
+                Email
+                <input type="email" name="email" placeholder="you@company.com" required />
+              </label>
+            </div>
+            <label>
+              Company
+              <input type="text" name="company" placeholder="Organization" />
+            </label>
+            <label>
+              Message
+              <textarea name="message" placeholder="Tell us how your team communicates today..." required></textarea>
+            </label>
+            <button className="btn btn-primary" type="submit" style={{ justifySelf: 'start' }}>
+              Send Message →
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  );
+}

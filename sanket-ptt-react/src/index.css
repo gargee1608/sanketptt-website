@@ -68,11 +68,11 @@ img,svg{display:block;max-width:100%}
 .nav{
   display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding:10px 14px 10px 14px;
-  background:rgba(255,255,255,.78);
+  background:transparent;
   backdrop-filter:blur(18px);
-  border:1px solid rgba(255,255,255,.9);
+  border:none;
   border-radius:999px;
-  box-shadow:0 10px 40px rgba(50,100,180,.12);
+  box-shadow:none;
 }
 .brand{display:flex;align-items:center;gap:12px}
 .brand .mark{
@@ -512,3 +512,34 @@ footer a:hover{color:#fff}
   .feature-grid,.price-grid,.stat-row,.form-row,.footer-grid{grid-template-columns:1fr}
   .section{padding:64px 0}
 }
+
+/* ===== Product page ===== */
+.product-page .section{padding-top:56px}
+.product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.product-card{
+  display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);
+  border-radius:22px;overflow:hidden;transition:transform .2s,box-shadow .2s;
+}
+.product-card:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(40,80,160,.14)}
+.product-media{position:relative;aspect-ratio:4/3;background:linear-gradient(135deg,#e6f1ff,#f4f9ff);overflow:hidden}
+.product-media img{width:100%;height:100%;object-fit:cover}
+.product-placeholder{width:100%;height:100%;display:grid;place-items:center;color:#9db4e8}
+.product-badge{
+  position:absolute;top:14px;left:14px;padding:6px 12px;border-radius:999px;
+  background:var(--navy);color:#fff;font-size:12px;font-weight:700;letter-spacing:.04em;
+}
+.product-body{display:flex;flex-direction:column;flex:1;padding:22px}
+.product-body h3{font-size:20px;color:var(--navy);letter-spacing:-.02em}
+.product-tagline{font-size:13.5px;font-weight:700;color:var(--accent);margin-top:4px}
+.product-details{font-size:14.5px;color:var(--muted);margin-top:12px}
+.product-features{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.product-features li{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink)}
+.product-features svg{color:var(--accent);flex:none}
+.product-specs{display:grid;gap:0;margin:18px 0 0;border-top:1px solid var(--line)}
+.product-specs div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.product-specs dt{color:var(--muted);font-weight:600}
+.product-specs dd{margin:0;color:var(--navy);font-weight:700;text-align:right}
+.product-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:20px}
+.product-price{font-size:22px;font-weight:800;color:var(--navy)}
+@media (max-width:1080px){.product-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.product-grid{grid-template-columns:1fr}}

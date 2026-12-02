@@ -118,11 +118,13 @@ export function useRelayChannel() {
         setState((s) => ({ ...s, link: 'connecting', message: 'Connecting to channel…' }));
         roomIdRef.current = await openChannel(token);
       } catch (error) {
+        // Server error text (for example rate limits) is logged, not shown on the page.
+        console.warn('Could not connect to the channel', error);
         if (active) {
           setState((s) => ({
             ...s,
             link: 'error',
-            message: error?.message || 'Could not sign in to the channel.',
+            message: '',
           }));
         }
         return;

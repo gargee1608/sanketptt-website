@@ -26,11 +26,7 @@ export const PRODUCTS = [
     details:
       'Turn any smartphone into a push-to-talk radio with live transcription, talk groups and full recording history.',
     features: ['Real-time voice channels', 'Live voice-to-text', 'Playback & history'],
-    specs: [
-      { label: 'Platform', value: 'Android, iOS' },
-      { label: 'Latency', value: '< 1 second' },
-      { label: 'Security', value: 'Encrypted' },
-    ],
+    specs: [],
     price: '',
     cta: 'Enquire now',
   },
@@ -42,11 +38,7 @@ export const PRODUCTS = [
     details:
       'Monitor channels, manage users and review transcripts from one dashboard built for control rooms and supervisors.',
     features: ['Multi-channel monitoring', 'User & group management', 'Searchable transcripts'],
-    specs: [
-      { label: 'Platform', value: 'Web browser' },
-      { label: 'Users', value: 'Unlimited' },
-      { label: 'Access', value: 'Role based' },
-    ],
+    specs: [],
     price: '',
     cta: 'Enquire now',
   },

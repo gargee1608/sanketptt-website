@@ -27,7 +27,6 @@ img,svg{display:block;max-width:100%}
 .wrap{width:min(100% - 40px, var(--max));margin-inline:auto}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  font-family:inherit;
   padding:15px 26px;border-radius:999px;border:0;
   font-weight:700;font-size:15.5px;cursor:pointer;
   transition:transform .15s,box-shadow .15s,filter .15s;

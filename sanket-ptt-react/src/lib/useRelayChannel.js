@@ -94,8 +94,6 @@ export function useRelayChannel() {
     message: 'Signing in to channel…',
   });
 
-  // Bumped by reconnect() to start a fresh sign-in and join.
-  const [attempt, setAttempt] = useState(0);
   const socketRef = useRef(null);
   const engineRef = useRef(null);
   const roomIdRef = useRef('');
@@ -272,18 +270,6 @@ export function useRelayChannel() {
       socketRef.current = null;
       engineRef.current = null;
     };
-  }, [attempt]);
-
-  // Retry signing in and joining after a connection error.
-  const reconnect = useCallback(() => {
-    setState((s) => ({
-      ...s,
-      link: 'connecting',
-      speaker: null,
-      transmitting: false,
-      message: 'Joining channel…',
-    }));
-    setAttempt((n) => n + 1);
   }, []);
 
   const press = useCallback(async () => {
@@ -350,5 +336,5 @@ export function useRelayChannel() {
     await releaseToken(socketRef.current, roomIdRef.current, token);
   }, []);
 
-  return { ...state, press, release, reconnect };
+  return { ...state, press, release };
 }

@@ -3,7 +3,6 @@ import PttPanel from './PttPanel.jsx';
 import PhoneMockup from './PhoneMockup.jsx';
 import { DEMO_FEED } from '../data.js';
 import { recordingToItem } from '../lib/utils.js';
-import { RELAY_PUBLIC_CHANNEL_NAME } from '../config.js';
 import { useRelayChannel } from '../lib/useRelayChannel.js';
 import {
   loadSavedRecordings,
@@ -37,13 +36,6 @@ export default function Hero() {
   }, []);
 
   const addRecording = useCallback((item) => setFeed((prev) => [item, ...prev]), []);
-
-  // Join runs inside the site: the channel is already signed in and joined in the
-  // background, so this retries if that failed and brings up the PTT panel.
-  const handleJoin = useCallback(() => {
-    if (relay.link === 'error') relay.reconnect();
-    document.getElementById('ptt-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, [relay.link, relay.reconnect]);
 
   return (
     <section className="hero" id="home">
@@ -83,14 +75,6 @@ export default function Hero() {
               Sanket PTT is a powerful radio communication platform that delivers crystal-clear voice, live transcription,
               and secure team channels — instantly.
             </p>
-            <div className="ctas">
-              <a className="btn btn-primary" href="#contact">
-                Connect Now <span aria-hidden="true">→</span>
-              </a>
-              <button type="button" className="btn btn-ghost" onClick={handleJoin}>
-                Join {RELAY_PUBLIC_CHANNEL_NAME} <span aria-hidden="true">↓</span>
-              </button>
-            </div>
           </div>
 
           <PhoneMockup items={feed} onlineCount={relay.onlineCount} />

@@ -2,12 +2,16 @@ import { useEffect, useState } from 'react';
 
 const SECTION_IDS = ['home', 'about', 'features', 'pricing', 'contact'];
 
-export default function Nav() {
+export default function Nav({ isProduct = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState('home');
 
   // Highlight the nav link for the section currently on screen
   useEffect(() => {
+    if (isProduct) {
+      setActive('product');
+      return undefined;
+    }
     const update = () => {
       const y = window.scrollY + 120;
       let current = 'home';
@@ -20,7 +24,7 @@ export default function Nav() {
     window.addEventListener('scroll', update, { passive: true });
     update();
     return () => window.removeEventListener('scroll', update);
-  }, []);
+  }, [isProduct]);
 
   const closeMenu = () => setMenuOpen(false);
   const linkClass = (id) => (active === id ? 'active' : undefined);
@@ -43,15 +47,12 @@ export default function Nav() {
               </svg>
               Home
             </a>
-            <a className={linkClass('about')} href="#about">About</a>
+            <a className={linkClass('product')} href="#/product">Product</a>
             <a className={linkClass('features')} href="#features">Features</a>
             <a className={linkClass('pricing')} href="#pricing">Pricing</a>
             <a className={linkClass('contact')} href="#contact">Contact</a>
           </nav>
           <div className="nav-right">
-            <span className="online">
-              <i></i>Online
-            </span>
             <button className="menu-btn" type="button" aria-label="Open menu" onClick={() => setMenuOpen((o) => !o)}>
               <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="#1a2a5e" strokeWidth="2.2" strokeLinecap="round">
                 <path d="M1 1h16M1 7h16M1 13h16" />
@@ -61,7 +62,7 @@ export default function Nav() {
         </header>
         <div className={`mobile-links${menuOpen ? ' open' : ''}`}>
           <a href="#home" onClick={closeMenu}>Home</a>
-          <a href="#about" onClick={closeMenu}>About</a>
+          <a href="#/product" onClick={closeMenu}>Product</a>
           <a href="#features" onClick={closeMenu}>Features</a>
           <a href="#pricing" onClick={closeMenu}>Pricing</a>
           <a href="#contact" onClick={closeMenu}>Contact</a>

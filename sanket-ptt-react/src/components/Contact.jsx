@@ -10,6 +10,10 @@ export default function Contact() {
       <div className="wrap">
         <div className="contact-grid">
           <div className="contact-info">
+            <div style={{ marginBottom: 28, paddingBottom: 24, borderBottom: '1px solid rgba(157,180,232,.25)' }}>
+              <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>Canberra Vision AI Systems</div>
+              <p style={{ marginBottom: 0, fontSize: 14 }}>Sanket is designed for teams that need dependable communication, clear records and practical speech intelligence.</p>
+            </div>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.08em', color: '#9db4e8' }}>CONTACT</div>
             <h2>Ready to start talking?</h2>
             <p>Tell us about your team and we’ll help you set up Sanket PTT for your channels.</p>
@@ -33,30 +37,26 @@ export default function Contact() {
               </svg>
               <span>713 Samanvay Silver, Akota, Vadodara, Gujarat, India</span>
             </div>
-            <div style={{ marginTop: 28, paddingTop: 24, borderTop: '1px solid rgba(157,180,232,.25)' }}>
-              <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>Canberra Vision AI Systems</div>
-              <p style={{ marginBottom: 0, fontSize: 14 }}>Sanket is designed for teams that need dependable communication, clear records and practical speech intelligence.</p>
-            </div>
           </div>
 
           <form className="contact-form" onSubmit={handleSubmit}>
             <div className="form-row">
               <label>
                 Full name
-                <input type="text" name="name" placeholder="Your name" required />
+                <input type="text" name="name" required />
               </label>
               <label>
                 Email
-                <input type="email" name="email" placeholder="you@company.com" required />
+                <input type="email" name="email" required />
               </label>
             </div>
             <label>
               Company
-              <input type="text" name="company" placeholder="Organization" />
+              <input type="text" name="company" />
             </label>
             <label>
               Message
-              <textarea name="message" placeholder="Tell us how your team communicates today..." required></textarea>
+              <textarea name="message" required></textarea>
             </label>
             <button className="btn btn-primary" type="submit" style={{ justifySelf: 'start' }}>
               Send Message →

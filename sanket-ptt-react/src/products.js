@@ -53,7 +53,7 @@ export const PRODUCTS = [
   {
     name: 'Sanket PTT Device',
     tagline: 'Rugged hardware handset',
-    image: '',
+    image: '/assets/products/sanket-ptt-device.jpg',
     badge: 'New',
     details:
       'A durable handheld with a dedicated PTT button, built for long shifts on patrol and in the field.',

@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Pushes from "Promote production to main" use GITHUB_TOKEN and do not fire push workflows.
+  workflow_run:
+    workflows: ["Promote production to main"]
+    types: [completed]
 
 concurrency:
   group: deploy-hostinger-vps
@@ -12,10 +16,15 @@ concurrency:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    if: >
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success'
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

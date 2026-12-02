@@ -51,7 +51,7 @@ export const PRODUCTS = [
     cta: 'Enquire now',
   },
   {
-    name: 'Sanket PTT Device',
+    name: 'Sanket SoundBridge',
     tagline: 'Rugged hardware handset',
     image: '/assets/products/sanket-ptt-device.jpg',
     badge: 'New',

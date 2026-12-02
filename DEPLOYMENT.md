@@ -7,7 +7,11 @@ This repo builds the Vite + React app in `sanket-ptt-react/` and deploys the `di
 1. GitHub Actions checks out the code, runs `npm ci` and `npm run build`.
 2. The workflow uploads `sanket-ptt-react/dist/` to your Hostinger web root (default: `public_html/`).
 
-Workflow file: [.github/workflows/deploy-hostinger.yml](.github/workflows/deploy-hostinger.yml)
+| Workflow | When it runs |
+|----------|----------------|
+| [.github/workflows/promote-production.yml](.github/workflows/promote-production.yml) | Push to `production` → merges into `main` |
+| [.github/workflows/deploy-hostinger-ssh.yml](.github/workflows/deploy-hostinger-ssh.yml) | Push to `main` → build + SSH deploy to VPS |
+| [.github/workflows/deploy-hostinger.yml](.github/workflows/deploy-hostinger.yml) | Manual only — legacy FTP |
 
 ---
 
@@ -46,14 +50,28 @@ Repo: `https://github.com/gargee1608/sanketptt-website`
 | `FTP_USERNAME`    | `u123456789`               |
 | `FTP_PASSWORD`    | your FTP password          |
 
-### SSH workflow (VPS only)
+### SSH workflow (VPS — required for auto-deploy)
 
-| Secret name        | Description                          |
+| Secret name        | Example / notes                      |
 |--------------------|--------------------------------------|
-| `SSH_HOST`         | Server IP or hostname                |
-| `SSH_USER`         | SSH username                         |
-| `SSH_PRIVATE_KEY`  | Full private key (PEM), including headers |
-| `SSH_PORT`         | Optional, default `22`               |
+| `SSH_HOST`         | `145.223.18.157`                     |
+| `SSH_USER`         | `root`                               |
+| `SSH_PRIVATE_KEY`  | Full `hostinger_sanketptt` private key (PEM) |
+| `SSH_PORT`         | Optional; default `22`               |
+
+Deploy paths on the server:
+
+- Live site: `/var/www/sanket/html/` (Docker `sanket-web` → sanketptt.com)
+- Build copy: `/opt/sanketptt-website/sanket-ptt-react/dist/`
+
+### Git flow
+
+1. Push commits to **`production`** → **Promote production to main** merges into `main`.
+2. Push to **`main`** (including after promote) → **Deploy to Hostinger (VPS SSH)** builds and rsyncs.
+
+You can also push directly to `main`; deploy still runs (skip promote).
+
+**Repo settings:** *Settings → Actions → General → Workflow permissions* → **Read and write permissions** (needed for promote merge).
 
 Never commit passwords or private keys to the repository.
 

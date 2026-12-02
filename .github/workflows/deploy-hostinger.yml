@@ -1,8 +1,7 @@
 name: Deploy to Hostinger
 
+# Legacy FTP deploy (shared hosting). VPS uses deploy-hostinger-ssh.yml on push to main.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import TxCard from './TxCard.jsx';
+import { RELAY_PUBLIC_CHANNEL_NAME } from '../config.js';
 
 // Phone preview showing the channel feed. Only one transmission plays at a time.
-export default function PhoneMockup({ items }) {
+export default function PhoneMockup({ items, onlineCount = null }) {
   const [activeKey, setActiveKey] = useState(null);
   const feedRef = useRef(null);
 
@@ -31,13 +32,14 @@ export default function PhoneMockup({ items }) {
           </div>
           <div className="phone-body">
             <div className="phone-ch">
-              <span>Security Team</span>
+              <span>{RELAY_PUBLIC_CHANNEL_NAME}</span>
               <span className="on3">
-                <i></i>3 Online
+                <i></i>
+                {onlineCount == null ? '…' : `${onlineCount} Online`}
               </span>
             </div>
             <div className="pills">
-              <span className="on">Security Team</span>
+              <span className="on">{RELAY_PUBLIC_CHANNEL_NAME}</span>
               <span>Management</span>
               <span>Support</span>
             </div>

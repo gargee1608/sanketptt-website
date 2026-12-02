@@ -3,6 +3,8 @@ import PttPanel from './PttPanel.jsx';
 import PhoneMockup from './PhoneMockup.jsx';
 import { DEMO_FEED } from '../data.js';
 import { recordingToItem } from '../lib/utils.js';
+import { RELAY_PUBLIC_CHANNEL_NAME, RELAY_PUBLIC_CHANNEL_URL } from '../config.js';
+import { useRelayChannel } from '../lib/useRelayChannel.js';
 import {
   loadSavedRecordings,
   migrateLegacyRecordings,
@@ -12,6 +14,7 @@ import {
 export default function Hero() {
   // Channel feed: saved recordings (newest first) above the demo transmissions
   const [feed, setFeed] = useState(DEMO_FEED);
+  const relay = useRelayChannel();
 
   // Restore recordings saved on earlier visits
   useEffect(() => {
@@ -56,7 +59,7 @@ export default function Hero() {
 
       <div className="wrap" style={{ width: 'min(100% - 40px, 1240px)' }}>
         <div className="hero-grid">
-          <PttPanel onRecorded={addRecording} />
+          <PttPanel relay={relay} onRecorded={addRecording} />
 
           <div className="hero-copy">
             <div className="badge">
@@ -67,9 +70,7 @@ export default function Hero() {
               PUSH-TO-TALK • REAL-TIME COMMUNICATION
             </div>
             <h1>
-              Say it Once.
-              <br />
-              It&apos;s <em>Heard</em>, and it&apos;s <em>Written</em>.
+              Sanket PTT - <em>Every Second.</em> <em>Every Message.</em> Delivered.
             </h1>
             <p>
               Sanket PTT is a powerful radio communication platform that delivers crystal-clear voice, live transcription,
@@ -79,10 +80,18 @@ export default function Hero() {
               <a className="btn btn-primary" href="#contact">
                 Connect Now <span aria-hidden="true">→</span>
               </a>
+              <a
+                className="btn btn-ghost"
+                href={RELAY_PUBLIC_CHANNEL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Join {RELAY_PUBLIC_CHANNEL_NAME} <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </div>
 
-          <PhoneMockup items={feed} />
+          <PhoneMockup items={feed} onlineCount={relay.onlineCount} />
         </div>
 
         <div className="feat-strip" aria-label="Key benefits">

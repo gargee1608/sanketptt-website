@@ -95,7 +95,7 @@ export default function PttPanel({ onRecorded, relay }) {
   }
 
   return (
-    <aside className="panel" aria-label="PTT control panel">
+    <aside className="panel" id="ptt-panel" aria-label="PTT control panel">
       <div className="panel-top">
         <div className="ch-select">
           <small>Channel:</small> {RELAY_PUBLIC_CHANNEL_NAME}

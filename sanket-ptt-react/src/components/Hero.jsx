@@ -67,7 +67,7 @@ export default function Hero() {
               PUSH-TO-TALK • REAL-TIME COMMUNICATION
             </div>
             <h1>
-              Say it Once.
+              Say it Once again.
               <br />
               It&apos;s <em>Heard</em>, and it&apos;s <em>Written</em>.
             </h1>

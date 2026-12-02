@@ -4,22 +4,7 @@ export default function About() {
       <div className="wrap">
         <div className="about-grid">
           <div className="about-copy">
-            <div
-              className="eyebrow"
-              style={{
-                display: 'inline-flex',
-                padding: '8px 14px',
-                borderRadius: 999,
-                background: '#fff',
-                fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: '.06em',
-                color: '#3a4f85',
-                marginBottom: 8,
-              }}
-            >
-              ABOUT SANKET PTT
-            </div>
+            <div className="about-eyebrow">ABOUT SANKET PTT</div>
             <h2>Built for teams that can&apos;t afford a missed message.</h2>
             <p>
               From security patrols to field operations, Sanket PTT turns every push-to-talk into clear audio and searchable
@@ -66,18 +51,14 @@ export default function About() {
           </div>
 
           <div className="about-visual">
-            <div>
-              <div className="badge" style={{ marginBottom: 16 }}>
-                Trusted for critical ops
-              </div>
-              <h3 style={{ fontSize: 26, letterSpacing: '-.03em', marginBottom: 10, color: 'var(--navy)' }}>
+            <div className="about-visual-head">
+              <div className="badge about-badge">Trusted for critical ops</div>
+              <h3>
                 Radio clarity.
                 <br />
                 Digital memory.
               </h3>
-              <p style={{ color: 'var(--muted)', fontSize: 15 }}>
-                One platform for talk groups, presence, playback, and transcripts — on desktop and mobile.
-              </p>
+              <p>One platform for talk groups, presence, playback, and transcripts — on desktop and mobile.</p>
             </div>
             <div className="stat-row">
               <div className="stat">

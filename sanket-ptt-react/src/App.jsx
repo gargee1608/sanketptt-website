@@ -2,19 +2,29 @@ import { useEffect, useState } from 'react';
 import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
 import About from './components/About.jsx';
-import Features from './components/Features.jsx';
+import HowItWorks from './components/HowItWorks.jsx';
 import Contact from './components/Contact.jsx';
 import Footer from './components/Footer.jsx';
 import ProductPage from './components/ProductPage.jsx';
+import FeaturesPage from './components/FeaturesPage.jsx';
+import ContactPage from './components/ContactPage.jsx';
 
-const PRODUCT_HASH = '#/product';
+// URL hashes for the separate pages. Any other hash (e.g. #features) belongs to the home page.
+const PAGE_HASHES = { '#/product': 'product', '#/features': 'features', '#/contact': 'contact' };
+const pageFromHash = () => PAGE_HASHES[window.location.hash] || 'home';
 
 export default function App() {
-  const [isProduct, setIsProduct] = useState(window.location.hash === PRODUCT_HASH);
-
-  // Switch between the home page and the Product page based on the URL hash
+  // Every page load starts on the home page, even if the URL still has a page hash
+  const [page, setPage] = useState('home');
   useEffect(() => {
-    const onHash = () => setIsProduct(window.location.hash === PRODUCT_HASH);
+    if (PAGE_HASHES[window.location.hash]) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, []);
+
+  // Switch between pages based on the URL hash
+  useEffect(() => {
+    const onHash = () => setPage(pageFromHash());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -25,22 +35,31 @@ export default function App() {
     const el = id && !id.startsWith('/') ? document.getElementById(id) : null;
     if (el) el.scrollIntoView();
     else window.scrollTo(0, 0);
-  }, [isProduct]);
+  }, [page]);
+
+  // Home links: show the home page at the top, without adding "#home" to the URL
+  const goHome = (e) => {
+    e.preventDefault();
+    window.history.pushState(null, '', window.location.pathname + window.location.search);
+    setPage('home');
+    window.scrollTo(0, 0);
+  };
 
   return (
     <>
-      <Nav isProduct={isProduct} />
-      {isProduct ? (
-        <ProductPage />
-      ) : (
+      <Nav page={page} onHome={goHome} />
+      {page === 'product' && <ProductPage />}
+      {page === 'features' && <FeaturesPage />}
+      {page === 'contact' && <ContactPage />}
+      {page === 'home' && (
         <>
           <Hero />
           <About />
-          <Features />
+          <HowItWorks />
           <Contact />
         </>
       )}
-      <Footer />
+      <Footer onHome={goHome} />
     </>
   );
 }

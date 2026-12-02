@@ -1,7 +1,7 @@
 import { PRODUCTS } from '../products.js';
 
 const CHECK = (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
     <path d="m5 12 5 5L20 7" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
@@ -14,32 +14,40 @@ const PLACEHOLDER = (
   </svg>
 );
 
-function ProductCard({ product }) {
+function ProductCard({ product, index }) {
+  const number = String(index + 1).padStart(2, '0');
+
   return (
-    <article className="product-card">
+    <article className={`product-card${index % 2 ? ' reverse' : ''}`}>
       <div className="product-media">
-        {product.image ? (
-          <img src={product.image} alt={product.name} loading="lazy" />
-        ) : (
-          <div className="product-placeholder">{PLACEHOLDER}</div>
-        )}
+        <div className="product-frame">
+          {product.image ? (
+            <img src={product.image} alt={product.name} loading="lazy" />
+          ) : (
+            <div className="product-placeholder">{PLACEHOLDER}</div>
+          )}
+        </div>
         {product.badge && <span className="product-badge">{product.badge}</span>}
       </div>
 
       <div className="product-body">
+        <div className="product-num">{number}</div>
         <h3>{product.name}</h3>
         {product.tagline && <div className="product-tagline">{product.tagline}</div>}
         <p className="product-details">{product.details}</p>
 
         {product.features?.length > 0 && (
-          <ul className="product-features">
-            {product.features.map((f) => (
-              <li key={f}>
-                {CHECK}
-                {f}
-              </li>
-            ))}
-          </ul>
+          <div className="product-block">
+            <div className="product-block-title">Key features</div>
+            <ul className="product-features">
+              {product.features.map((f) => (
+                <li key={f}>
+                  <span className="tick">{CHECK}</span>
+                  <span>{f}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
 
         {product.specs?.length > 0 && (
@@ -55,7 +63,7 @@ function ProductCard({ product }) {
 
         <div className="product-foot">
           {product.price && <div className="product-price">{product.price}</div>}
-          <a className="btn btn-primary" href="#contact">
+          <a className="btn btn-primary" href="#/contact">
             {product.cta || 'Enquire now'}
           </a>
         </div>
@@ -69,14 +77,15 @@ export default function ProductPage() {
     <main className="product-page">
       <section className="section">
         <div className="wrap">
-          <div className="section-head">
+          <header className="product-hero">
             <div className="eyebrow">PRODUCTS</div>
-            <h2>Our products</h2>
+            <h1>Our products</h1>
             <p>Explore the Sanket PTT range and pick what fits your team.</p>
-          </div>
-          <div className="product-grid">
-            {PRODUCTS.map((p) => (
-              <ProductCard product={p} key={p.name} />
+          </header>
+
+          <div className="product-list">
+            {PRODUCTS.map((p, i) => (
+              <ProductCard product={p} index={i} key={p.name} />
             ))}
           </div>
         </div>

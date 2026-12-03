@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import { AudioEngine } from './relayAudio.js';
+import { metaNow } from './utils.js';
 import {
   RELAY_ACCOUNT_EMAIL,
   RELAY_ACCOUNT_PASSWORD,
@@ -56,6 +57,16 @@ async function openChannel(token) {
   return room.roomId;
 }
 
+function personName(person) {
+  return person?.username || person?.name || person?.displayName || '';
+}
+
+function rememberPerson(names, person) {
+  const id = person?.userId || person?.id;
+  const name = personName(person);
+  if (id && name) names.set(id, name);
+}
+
 function onlineCountFrom(payload) {
   if (Array.isArray(payload?.participants)) return payload.participants.length;
   if (typeof payload?.onlineCount === 'number') return payload.onlineCount;
@@ -91,6 +102,7 @@ export function useRelayChannel() {
     speaker: null,
     transmitting: false,
     onlineCount: null,
+    selfName: '',
     message: 'Signing in to channel…',
   });
 
@@ -103,12 +115,16 @@ export function useRelayChannel() {
   const tokenRef = useRef('');
   const holdRef = useRef(false);
   const transmittingRef = useRef(false);
+  const namesRef = useRef(new Map());
+  const speakingIdRef = useRef('');
+  const heardHandlers = useRef(new Set());
 
   useEffect(() => {
     let active = true;
     let socket = null;
     let engine = null;
     let refreshing = false;
+    speakingIdRef.current = '';
 
     async function start() {
       let token;
@@ -143,6 +159,24 @@ export function useRelayChannel() {
       engine.onWarning = (message) => {
         if (message !== 'autoplay') setState((s) => ({ ...s, message }));
       };
+      engine.onClip = (userId, blob, duration) => {
+        if (!active || !blob) return;
+        if (selfIdRef.current && userId === selfIdRef.current) return;
+        const clip = {
+          id: Date.now(),
+          name: namesRef.current.get(userId) || 'Speaker',
+          blob,
+          duration,
+          meta: metaNow(duration),
+        };
+        heardHandlers.current.forEach((handler) => {
+          try {
+            handler(clip);
+          } catch (err) {
+            console.warn('Could not show a transmission', err);
+          }
+        });
+      };
       if (!active) {
         socket.disconnect();
         return;
@@ -160,14 +194,20 @@ export function useRelayChannel() {
           }
           roomIdRef.current = ack.room?.roomId || roomIdRef.current;
           selfIdRef.current = ack.self?.userId || selfIdRef.current;
+          rememberPerson(namesRef.current, ack.self);
+          rememberPerson(namesRef.current, ack.speaker);
+          const people = ack.participants || ack.users || ack.members;
+          if (Array.isArray(people)) people.forEach((person) => rememberPerson(namesRef.current, person));
+          const selfName = personName(ack.self);
           if (Array.isArray(ack.iceServers) && ack.iceServers.length) engine.setIceServers(ack.iceServers);
           const onlineCount = onlineCountFrom(ack);
           setState((s) => ({
             ...s,
             link: 'online',
             speaker: ack.speaker || null,
+            selfName: selfName || s.selfName,
             onlineCount: onlineCount ?? s.onlineCount,
-            message: ack.speaker ? `${ack.speaker.username} is speaking…` : 'Ready to transmit.',
+            message: ack.speaker ? `${personName(ack.speaker) || 'Someone'} is speaking…` : 'Ready to transmit.',
           }));
         } catch {
           if (active) setState((s) => ({ ...s, link: 'error', message: 'Could not reach the channel.' }));
@@ -222,16 +262,24 @@ export function useRelayChannel() {
     socket.on('speaker:changed', (payload) => {
       if (!active) return;
       const speaker = payload?.speaker || null;
+      rememberPerson(namesRef.current, speaker);
+      const nextId = speaker?.userId || '';
+      const prevId = speakingIdRef.current;
+      if (prevId && prevId !== nextId && prevId !== selfIdRef.current) engine.closeInbound(prevId);
+      speakingIdRef.current = nextId && nextId !== selfIdRef.current ? nextId : '';
       setState((s) => {
         if (transmittingRef.current || holdRef.current) return { ...s, speaker };
         if (speaker && speaker.userId !== selfIdRef.current) {
-          return { ...s, speaker, message: `${speaker.username} is speaking…` };
+          return { ...s, speaker, message: `${personName(speaker) || 'Someone'} is speaking…` };
         }
         return { ...s, speaker: null, message: 'Ready to transmit.' };
       });
     });
     socket.on('room:participants', (payload) => {
       if (!active) return;
+      const people = payload?.participants || payload?.users || payload?.members;
+      if (Array.isArray(people)) people.forEach((person) => rememberPerson(namesRef.current, person));
+      rememberPerson(namesRef.current, payload?.speaker);
       const onlineCount = onlineCountFrom(payload);
       setState((s) => ({
         ...s,
@@ -269,6 +317,7 @@ export function useRelayChannel() {
 
     return () => {
       active = false;
+      speakingIdRef.current = '';
       engine?.stopAll();
       socket?.disconnect();
       socketRef.current = null;
@@ -341,6 +390,11 @@ export function useRelayChannel() {
     }
   }, []);
 
+  const onHeard = useCallback((handler) => {
+    heardHandlers.current.add(handler);
+    return () => heardHandlers.current.delete(handler);
+  }, []);
+
   const release = useCallback(async () => {
     if (!holdRef.current) return;
     holdRef.current = false;
@@ -352,5 +406,5 @@ export function useRelayChannel() {
     await releaseToken(socketRef.current, roomIdRef.current, token);
   }, []);
 
-  return { ...state, press, release, reconnect };
+  return { ...state, press, release, reconnect, onHeard };
 }

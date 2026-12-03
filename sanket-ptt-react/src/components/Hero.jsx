@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import PttPanel from './PttPanel.jsx';
 import PhoneMockup from './PhoneMockup.jsx';
-import { DEMO_FEED } from '../data.js';
 import { recordingToItem } from '../lib/utils.js';
 import { useRelayChannel } from '../lib/useRelayChannel.js';
 import {
   loadSavedRecordings,
   migrateLegacyRecordings,
   requestPersistentStorage,
+  saveRecording,
 } from '../lib/recordingStore.js';
 
 export default function Hero() {
-  // Channel feed: saved recordings (newest first) above the demo transmissions
-  const [feed, setFeed] = useState(DEMO_FEED);
+  // Channel feed: real transmissions, newest first
+  const [feed, setFeed] = useState([]);
   const relay = useRelayChannel();
 
   // Restore recordings saved on earlier visits
@@ -37,6 +37,14 @@ export default function Hero() {
 
   const addRecording = useCallback((item) => setFeed((prev) => [item, ...prev]), []);
 
+  // Other people on the channel: keep their audio in the phone feed
+  useEffect(() => relay.onHeard((clip) => {
+    saveRecording(clip);
+    addRecording(recordingToItem(clip, true));
+  }), [relay.onHeard, addRecording]);
+
+  const liveName = relay.transmitting ? 'You' : (relay.speaker?.username || relay.speaker?.name || '');
+
   return (
     <section className="hero" id="home">
       <div className="hero-bg" aria-hidden="true">
@@ -44,11 +52,11 @@ export default function Hero() {
           <defs>
             <linearGradient id="w1" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#ffffff" stopOpacity=".55" />
-              <stop offset="100%" stopColor="#b8d9ff" stopOpacity=".25" />
+              <stop offset="100%" stopColor="#b7dcc4" stopOpacity=".28" />
             </linearGradient>
             <linearGradient id="w2" x1="1" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#9ecfff" stopOpacity=".35" />
-              <stop offset="100%" stopColor="#ffffff" stopOpacity=".15" />
+              <stop offset="0%" stopColor="#9dcea8" stopOpacity=".32" />
+              <stop offset="100%" stopColor="#ffffff" stopOpacity=".12" />
             </linearGradient>
           </defs>
           <path fill="url(#w1)" d="M-40 180C180 40 380 260 560 200S900 40 1100 160s320 280 520 220c80-20 120-40 160-20v620H-40z" />
@@ -77,7 +85,7 @@ export default function Hero() {
             </p>
           </div>
 
-          <PhoneMockup items={feed} onlineCount={relay.onlineCount} />
+          <PhoneMockup items={feed} onlineCount={relay.onlineCount} liveName={liveName} />
         </div>
 
         <div className="feat-strip" aria-label="Key benefits">

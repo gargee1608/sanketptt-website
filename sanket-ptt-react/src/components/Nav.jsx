@@ -70,7 +70,7 @@ export default function Nav({ page = 'home', onHome }) {
           </nav>
           <div className="nav-right">
             <button className="menu-btn" type="button" aria-label="Open menu" onClick={() => setMenuOpen((o) => !o)}>
-              <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="#1a2a5e" strokeWidth="2.2" strokeLinecap="round">
+              <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="#12335d" strokeWidth="2.2" strokeLinecap="round">
                 <path d="M1 1h16M1 7h16M1 13h16" />
               </svg>
             </button>

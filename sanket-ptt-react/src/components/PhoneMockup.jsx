@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import TxCard from './TxCard.jsx';
 import { RELAY_PUBLIC_CHANNEL_NAME } from '../config.js';
 
-// Phone preview showing the channel feed. Only one transmission plays at a time.
-export default function PhoneMockup({ items, onlineCount = null }) {
+// Phone preview of the live channel. Only one transmission plays at a time.
+export default function PhoneMockup({ items, onlineCount = null, liveName = '' }) {
   const [activeKey, setActiveKey] = useState(null);
   const feedRef = useRef(null);
 
@@ -44,6 +44,25 @@ export default function PhoneMockup({ items, onlineCount = null }) {
               <span>Support</span>
             </div>
             <div className="ch-feed" id="channelFeed" ref={feedRef}>
+              {liveName ? (
+                <article className="tx-card is-live">
+                  <div className="tx-head">
+                    <div className="tx-ico" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                        <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+                        <path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M6 6a8 8 0 0 0 0 12M18 6a8 8 0 0 1 0 12" />
+                      </svg>
+                    </div>
+                    <div className="tx-who">
+                      <span className="name">{liveName}</span>
+                      <span className="meta">Speaking now</span>
+                    </div>
+                  </div>
+                </article>
+              ) : null}
+              {!liveName && items.length === 0 ? (
+                <p className="feed-empty">Transmissions appear here when someone speaks.</p>
+              ) : null}
               {items.map((item) => (
                 <TxCard
                   key={item.key}

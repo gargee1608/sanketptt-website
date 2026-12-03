@@ -35,7 +35,7 @@ export const PRODUCTS = [
     cta: 'Enquire now',
   },
   {
-    name: 'Sanket PTT Web Console',
+    name: 'Sanket PTT Command',
     tagline: 'Sanket PTT Command – 100% Offline Communication & Control',
     image: '/assets/products/sanket-ptt-web-console.jpg',
     badge: '',

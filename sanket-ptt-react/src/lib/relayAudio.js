@@ -37,6 +37,7 @@ export class AudioEngine {
     this.inbound = new Map();
     this.generation = 0;
     this.onWarning = null;
+    this.onClip = null;
     this.onLevel = null;
     this.meterStop = null;
     this.muted = false;
@@ -182,7 +183,7 @@ export class AudioEngine {
       this.closeInbound(fromUserId);
       const queued = this.earlyIce.get(fromUserId) || [];
       this.earlyIce.delete(fromUserId);
-      const entry = { pc: null, ice: queued, closed: false, audio: null };
+      const entry = { pc: null, ice: queued, closed: false, audio: null, userId: fromUserId, recorder: null };
       const pc = new RTCPeerConnection({ iceServers: this.iceServers });
       entry.pc = pc;
       this.inbound.set(fromUserId, entry);
@@ -258,6 +259,50 @@ export class AudioEngine {
     entry.audio.volume = 1;
     entry.audio.srcObject = stream;
     entry.audio.play().catch(() => this.onWarning?.('autoplay'));
+    this.capture(entry, stream);
+  }
+
+  // Keep a copy of the incoming transmission so the channel feed can play it back.
+  capture(entry, stream) {
+    if (typeof MediaRecorder === 'undefined') return;
+    if (entry.recorder && entry.recorder.state !== 'inactive') return;
+    const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+    const mime = types.find((type) => MediaRecorder.isTypeSupported(type)) || '';
+    let recorder;
+    try {
+      recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    } catch {
+      return;
+    }
+    const chunks = [];
+    const started = Date.now();
+    const userId = entry.userId;
+    recorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size) chunks.push(ev.data);
+    };
+    recorder.onstop = () => {
+      const duration = Math.max(0.4, (Date.now() - started) / 1000);
+      if (!chunks.length) return;
+      const blob = new Blob(chunks, { type: recorder.mimeType || mime || 'audio/webm' });
+      this.onClip?.(userId, blob, duration);
+    };
+    entry.recorder = recorder;
+    try {
+      recorder.start();
+    } catch {
+      entry.recorder = null;
+    }
+  }
+
+  stopCapture(entry) {
+    const recorder = entry?.recorder;
+    if (!recorder || recorder.state === 'inactive') return;
+    entry.recorder = null;
+    try {
+      recorder.stop();
+    } catch {
+      /* already stopped */
+    }
   }
 
   unlock() {
@@ -270,6 +315,7 @@ export class AudioEngine {
     const entry = map.get(userId);
     if (!entry) return;
     entry.closed = true;
+    this.stopCapture(entry);
     entry.pc?.close();
     if (entry.audio) entry.audio.srcObject = null;
     map.delete(userId);

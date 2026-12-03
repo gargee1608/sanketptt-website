@@ -13,20 +13,6 @@ export default function Footer({ onHome }) {
             <p>Push-to-talk that is heard — and written — for modern security and operations teams.</p>
           </div>
           <div>
-            <h4>Product</h4>
-            <ul>
-              <li>
-                <a href="#/features">Features</a>
-              </li>
-              <li>
-                <a href="#pricing">Pricing</a>
-              </li>
-              <li>
-                <a href="#/product">Product</a>
-              </li>
-            </ul>
-          </div>
-          <div>
             <h4>Company</h4>
             <ul>
               <li>
@@ -34,9 +20,6 @@ export default function Footer({ onHome }) {
               </li>
               <li>
                 <a href="#/contact">Contact</a>
-              </li>
-              <li>
-                <a href="#/contact">Support</a>
               </li>
             </ul>
           </div>

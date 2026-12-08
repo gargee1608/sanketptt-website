@@ -59,7 +59,7 @@ export default function PttPanel({ onRecorded, relay }) {
         }
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' });
         const meta = metaNow(elapsed);
-        const id = Date.now();
+        const id = Date.now() + Math.random();
         const saved = await saveRecording({ id, name: 'You', blob, duration: elapsed, meta });
         onRecordedRef.current(recordingToItem({ id, name: 'You', blob, duration: elapsed, meta }, true));
         setStatus(saved ? 'Saved to channel.' : 'Could not save (browser storage full).');

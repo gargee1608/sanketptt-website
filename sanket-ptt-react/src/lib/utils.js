@@ -44,5 +44,13 @@ export function recordingToItem(rec, isNew = false) {
     dur: Math.max(1, Math.round(duration)),
     audioUrl: URL.createObjectURL(rec.blob),
     isNew,
+    // kept so the card can be transcribed and the result saved back
+    rec,
+    transcript: rec.transcript,
+    transcriptLang: rec.transcriptLang,
+    translation: rec.translation,
+    translationLang: rec.translationLang,
+    translationError: !!rec.translationError,
+    txStatus: rec.txStatus === 'done' ? 'done' : undefined,
   };
 }

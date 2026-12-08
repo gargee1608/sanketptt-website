@@ -3,7 +3,7 @@ import TxCard from './TxCard.jsx';
 import { RELAY_PUBLIC_CHANNEL_NAME } from '../config.js';
 
 // Phone preview of the live channel. Only one transmission plays at a time.
-export default function PhoneMockup({ items, onlineCount = null, liveName = '' }) {
+export default function PhoneMockup({ items, onlineCount = null, liveName = '', onTranscribe }) {
   const [activeKey, setActiveKey] = useState(null);
   const feedRef = useRef(null);
 
@@ -70,6 +70,7 @@ export default function PhoneMockup({ items, onlineCount = null, liveName = '' }
                   isActive={activeKey === item.key}
                   onPlayToggle={() => toggle(item.key)}
                   onEnded={() => release(item.key)}
+                  onTranscribe={onTranscribe}
                 />
               ))}
             </div>

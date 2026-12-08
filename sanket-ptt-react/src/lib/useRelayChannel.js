@@ -163,7 +163,7 @@ export function useRelayChannel() {
         if (!active || !blob) return;
         if (selfIdRef.current && userId === selfIdRef.current) return;
         const clip = {
-          id: Date.now(),
+          id: Date.now() + Math.random(),
           name: namesRef.current.get(userId) || 'Speaker',
           blob,
           duration,

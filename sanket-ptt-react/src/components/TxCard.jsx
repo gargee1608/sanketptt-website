@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { fmt } from '../lib/utils.js';
+import { langName } from '../lib/transcribe.js';
 
 const RATES = [1, 1.25, 1.5, 0.75];
 
 // One transmission in the channel feed. Plays a recording if it has audio,
 // otherwise reads its text aloud. Only one card plays at a time; the parent
 // decides which card is active via `isActive`.
-export default function TxCard({ item, isActive, onPlayToggle, onEnded }) {
+export default function TxCard({ item, isActive, onPlayToggle, onEnded, onTranscribe }) {
   const [pos, setPos] = useState(0); // seconds played
   const [total, setTotal] = useState(item.dur); // seconds total
   const [rate, setRate] = useState(1);
@@ -142,6 +143,78 @@ export default function TxCard({ item, isActive, onPlayToggle, onEnded }) {
           </button>
         </div>
       </div>
+      {(item.txStatus || item.transcript || item.translation || item.translationError) && (
+        <div className="tx-text">
+          <div className="tx-block tx-transcript">
+            <span className="tx-label">
+              Transcript{item.transcriptLang ? ` · ${langName(item.transcriptLang)}` : ''}
+            </span>
+            <p className={PENDING_STATUSES.includes(item.txStatus) ? 'is-pending' : ''}>
+              {transcriptText(item)}
+              {onTranscribe && item.rec && RETRY_STATUSES.includes(item.txStatus) && (
+                <>
+                  {' '}
+                  <button type="button" className="tx-retry" onClick={() => onTranscribe(item.key)}>
+                    Transcribe
+                  </button>
+                </>
+              )}
+            </p>
+          </div>
+          {!NO_TRANSLATION_STATUSES.includes(item.txStatus) &&
+            (item.txStatus === 'queued' ||
+              item.txStatus === 'transcribing' ||
+              item.txStatus === 'translating' ||
+              item.txStatus === 'done' ||
+              item.translation ||
+              item.translationError) && (
+            <div className="tx-block tx-translation">
+              <span className="tx-label">
+                Translation{item.translationLang ? ` · ${langName(item.translationLang)}` : ''}
+              </span>
+              <p
+                className={
+                  item.txStatus === 'queued' ||
+                  item.txStatus === 'transcribing' ||
+                  item.txStatus === 'translating' ||
+                  item.translationError
+                    ? 'is-pending'
+                    : ''
+                }
+              >
+                {item.txStatus === 'queued' || item.txStatus === 'transcribing' || item.txStatus === 'translating'
+                  ? 'Translating…'
+                  : item.translationError
+                    ? 'Translation unavailable'
+                    : item.translation || (item.transcript ? 'Translation unavailable' : '')}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
     </article>
   );
+}
+
+const PENDING_STATUSES = ['queued', 'transcribing', 'error', 'not_transcribed', 'too_short', 'skipped'];
+const RETRY_STATUSES = ['not_transcribed', 'skipped', 'error'];
+const NO_TRANSLATION_STATUSES = ['error', 'not_transcribed', 'too_short', 'skipped'];
+
+function transcriptText(item) {
+  switch (item.txStatus) {
+    case 'queued':
+      return 'Waiting to transcribe…';
+    case 'transcribing':
+      return 'Transcribing…';
+    case 'error':
+      return 'Transcript unavailable';
+    case 'not_transcribed':
+      return 'Not transcribed';
+    case 'too_short':
+      return 'Too short to transcribe';
+    case 'skipped':
+      return 'Skipped (busy)';
+    default:
+      return item.transcript || 'No speech detected';
+  }
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import PttPanel from './PttPanel.jsx';
 import PhoneMockup from './PhoneMockup.jsx';
 import { recordingToItem } from '../lib/utils.js';
@@ -8,12 +8,61 @@ import {
   migrateLegacyRecordings,
   requestPersistentStorage,
   saveRecording,
+  updateRecording,
 } from '../lib/recordingStore.js';
+import { transcribeAndTranslate } from '../lib/transcribe.js';
 
 export default function Hero() {
   // Channel feed: real transmissions, newest first
   const [feed, setFeed] = useState([]);
   const relay = useRelayChannel();
+  const startedRef = useRef(new Set()); // cards already sent for transcription
+
+  // Transcribe + translate each card that has audio, once, but only clips recorded or heard in
+  // this page visit. Saved recordings from earlier visits are never re-sent automatically;
+  // they show "Not transcribed" with a "Transcribe" link. Clips that already carry text skip the server.
+  const startTranscription = useCallback((item) => {
+    startedRef.current.add(item.key);
+    const patch = (fields) => {
+      setFeed((prev) =>
+        prev.map((x) => {
+          if (x.key !== item.key) return x;
+          const next = { ...x, ...fields };
+          if (x.rec && (fields.txStatus === 'done' || fields.transcript || fields.translation)) {
+            next.rec = { ...x.rec, ...fields };
+          }
+          return next;
+        }),
+      );
+      if (fields.txStatus === 'done') {
+        updateRecording({ ...item.rec, ...fields });
+      }
+    };
+    transcribeAndTranslate(item.rec.blob, patch, item.rec.duration);
+  }, []);
+
+  useEffect(() => {
+    [...feed].reverse().forEach((item) => {
+      if (!item.rec || startedRef.current.has(item.key)) return;
+      const hasText = item.transcript || item.translation || item.txStatus === 'done';
+      if (hasText || !item.session) {
+        startedRef.current.add(item.key);
+        if (!hasText && !item.txStatus) {
+          setFeed((prev) => prev.map((x) => (x.key === item.key && !x.txStatus ? { ...x, txStatus: 'not_transcribed' } : x)));
+        }
+        return;
+      }
+      startTranscription(item);
+    });
+  }, [feed, startTranscription]);
+
+  // "Transcribe" link on a card: send that clip on demand
+  const feedRef = useRef(feed);
+  feedRef.current = feed;
+  const transcribeNow = useCallback((key) => {
+    const item = feedRef.current.find((x) => x.key === key);
+    if (item && item.rec) startTranscription(item);
+  }, [startTranscription]);
 
   // Restore recordings saved on earlier visits
   useEffect(() => {
@@ -25,7 +74,11 @@ export default function Hero() {
         const saved = await loadSavedRecordings();
         if (cancelled) return;
         const restored = saved.map((r) => recordingToItem(r, false));
-        setFeed((prev) => [...restored, ...prev]);
+        setFeed((prev) => {
+          const seen = new Set(prev.map((x) => x.key));
+          const unique = restored.filter((x) => !seen.has(x.key));
+          return unique.length ? [...unique, ...prev] : prev;
+        });
       } catch (err) {
         console.warn('Could not load saved recordings', err);
       }
@@ -35,10 +88,19 @@ export default function Hero() {
     };
   }, []);
 
-  const addRecording = useCallback((item) => setFeed((prev) => [item, ...prev]), []);
+  // Clips added now were recorded or heard in this page visit, so they are auto-transcribed
+  const addRecording = useCallback((item) => {
+    setFeed((prev) => (prev.some((x) => x.key === item.key) ? prev : [{ ...item, session: true }, ...prev]));
+  }, []);
 
-  // Other people on the channel: keep their audio in the phone feed
+  // Other people on the channel: keep their audio in the phone feed.
+  // Skip near-duplicate clips (same speaker/duration within 1.5s) to avoid double cards.
+  const lastHeardRef = useRef({ key: '', at: 0 });
   useEffect(() => relay.onHeard((clip) => {
+    const sig = `${clip.name}|${Number(clip.duration).toFixed(1)}|${clip.blob?.size || 0}`;
+    const now = Date.now();
+    if (sig === lastHeardRef.current.key && now - lastHeardRef.current.at < 1500) return;
+    lastHeardRef.current = { key: sig, at: now };
     saveRecording(clip);
     addRecording(recordingToItem(clip, true));
   }), [relay.onHeard, addRecording]);
@@ -85,7 +147,7 @@ export default function Hero() {
             </p>
           </div>
 
-          <PhoneMockup items={feed} onlineCount={relay.onlineCount} liveName={liveName} />
+          <PhoneMockup items={feed} onlineCount={relay.onlineCount} liveName={liveName} onTranscribe={transcribeNow} />
         </div>
 
         <div className="feat-strip" aria-label="Key benefits">

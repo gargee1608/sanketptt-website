@@ -40,6 +40,11 @@ function putRecording(rec) {
   return dbRequest('readwrite', (s) => s.put(rec));
 }
 
+// Save transcript fields onto an already saved recording
+export function updateRecording(rec) {
+  return putRecording(rec).catch((err) => console.warn('Could not save transcript', err));
+}
+
 function deleteRecording(id) {
   return dbRequest('readwrite', (s) => s.delete(id));
 }

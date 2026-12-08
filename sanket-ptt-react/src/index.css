@@ -723,12 +723,16 @@ footer a:hover{color:#fff}
   .ptt{width:104px;height:104px;gap:4px}
   .ptt .label{font-size:7.5px}
   .ready{margin-top:4px}
-  .ch-feed{max-height:300px;gap:8px}
+  .phone{min-height:420px}
+  .ch-feed{max-height:none;flex:1;gap:8px}
   .tx-card{padding:8px;gap:6px}
   .tx-who .meta{font-size:10px}
+  .tx-text{gap:6px;margin-top:6px}
+  .tx-block{padding:6px 9px;border-radius:10px}
+  .tx-block p{font-size:12px}
 }
 /* Transcript + translation under each transmission card */
-.tx-text{margin-top:10px;display:grid;gap:8px}
+.tx-text{margin-top:8px;display:grid;gap:8px}
 .tx-block{background:#f3f7fb;border:1px solid #d7e2ef;border-radius:12px;padding:8px 11px}
 .tx-translation{background:#f3faf4;border-color:var(--line)}
 .tx-label{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--navy)}

@@ -143,15 +143,16 @@ export default function TxCard({ item, isActive, onPlayToggle, onEnded, onTransc
           </button>
         </div>
       </div>
-      {(item.txStatus || item.transcript || item.translation || item.translationError) && (
+      {/* Always show transcript/translation on audio cards so the feature is visible on the phone feed */}
+      {(item.rec || item.txStatus || item.transcript || item.translation || item.translationError) && (
         <div className="tx-text">
           <div className="tx-block tx-transcript">
             <span className="tx-label">
               Transcript{item.transcriptLang ? ` · ${langName(item.transcriptLang)}` : ''}
             </span>
-            <p className={PENDING_STATUSES.includes(item.txStatus) ? 'is-pending' : ''}>
+            <p className={PENDING_STATUSES.includes(item.txStatus) || !item.txStatus ? 'is-pending' : ''}>
               {transcriptText(item)}
-              {onTranscribe && item.rec && RETRY_STATUSES.includes(item.txStatus) && (
+              {onTranscribe && item.rec && RETRY_STATUSES.includes(item.txStatus || 'not_transcribed') && (
                 <>
                   {' '}
                   <button type="button" className="tx-retry" onClick={() => onTranscribe(item.key)}>
@@ -161,35 +162,25 @@ export default function TxCard({ item, isActive, onPlayToggle, onEnded, onTransc
               )}
             </p>
           </div>
-          {!NO_TRANSLATION_STATUSES.includes(item.txStatus) &&
-            (item.txStatus === 'queued' ||
-              item.txStatus === 'transcribing' ||
-              item.txStatus === 'translating' ||
-              item.txStatus === 'done' ||
-              item.translation ||
-              item.translationError) && (
-            <div className="tx-block tx-translation">
-              <span className="tx-label">
-                Translation{item.translationLang ? ` · ${langName(item.translationLang)}` : ''}
-              </span>
-              <p
-                className={
-                  item.txStatus === 'queued' ||
-                  item.txStatus === 'transcribing' ||
-                  item.txStatus === 'translating' ||
-                  item.translationError
-                    ? 'is-pending'
-                    : ''
-                }
-              >
-                {item.txStatus === 'queued' || item.txStatus === 'transcribing' || item.txStatus === 'translating'
-                  ? 'Translating…'
-                  : item.translationError
-                    ? 'Translation unavailable'
-                    : item.translation || (item.transcript ? 'Translation unavailable' : '')}
-              </p>
-            </div>
-          )}
+          <div className="tx-block tx-translation">
+            <span className="tx-label">
+              Translation{item.translationLang ? ` · ${langName(item.translationLang)}` : ''}
+            </span>
+            <p
+              className={
+                !item.txStatus ||
+                item.txStatus === 'queued' ||
+                item.txStatus === 'transcribing' ||
+                item.txStatus === 'translating' ||
+                item.txStatus === 'not_transcribed' ||
+                item.translationError
+                  ? 'is-pending'
+                  : ''
+              }
+            >
+              {translationText(item)}
+            </p>
+          </div>
         </div>
       )}
     </article>
@@ -198,7 +189,6 @@ export default function TxCard({ item, isActive, onPlayToggle, onEnded, onTransc
 
 const PENDING_STATUSES = ['queued', 'transcribing', 'error', 'not_transcribed', 'too_short', 'skipped'];
 const RETRY_STATUSES = ['not_transcribed', 'skipped', 'error'];
-const NO_TRANSLATION_STATUSES = ['error', 'not_transcribed', 'too_short', 'skipped'];
 
 function transcriptText(item) {
   switch (item.txStatus) {
@@ -214,7 +204,29 @@ function transcriptText(item) {
       return 'Too short to transcribe';
     case 'skipped':
       return 'Skipped (busy)';
-    default:
+    case 'done':
+    case 'translating':
       return item.transcript || 'No speech detected';
+    default:
+      return item.transcript || 'Waiting to transcribe…';
   }
+}
+
+function translationText(item) {
+  if (
+    !item.txStatus ||
+    item.txStatus === 'queued' ||
+    item.txStatus === 'transcribing' ||
+    item.txStatus === 'translating'
+  ) {
+    return 'Waiting for translation…';
+  }
+  if (item.txStatus === 'not_transcribed') return 'Tap Transcribe to translate';
+  if (item.txStatus === 'too_short' || item.txStatus === 'skipped' || item.txStatus === 'error') {
+    return 'Translation unavailable';
+  }
+  if (item.translationError) return 'Translation unavailable';
+  if (item.translation) return item.translation;
+  if (item.transcript) return 'Translation unavailable';
+  return 'No translation';
 }

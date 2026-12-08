@@ -7,12 +7,12 @@ export default function PhoneMockup({ items, onlineCount = null, liveName = '', 
   const [activeKey, setActiveKey] = useState(null);
   const feedRef = useRef(null);
 
-  // Jump back to the top when a new recording is added
+  // Keep the newest card (and its transcript) in view when a new clip arrives
+  const topKey = items[0]?.key;
   useEffect(() => {
-    if (items[0] && items[0].isNew && feedRef.current) {
-      feedRef.current.scrollTop = 0;
-    }
-  }, [items]);
+    if (!topKey || !feedRef.current) return;
+    feedRef.current.scrollTop = 0;
+  }, [topKey]);
 
   const toggle = (key) => setActiveKey((k) => (k === key ? null : key));
   const release = (key) => setActiveKey((k) => (k === key ? null : k));

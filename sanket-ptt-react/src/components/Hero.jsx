@@ -88,9 +88,14 @@ export default function Hero() {
     };
   }, []);
 
-  // Clips added now were recorded or heard in this page visit, so they are auto-transcribed
+  // Clips added now were recorded or heard in this page visit, so they are auto-transcribed.
+  // Seed txStatus immediately so Transcript/Translation blocks render before the queue picks up.
   const addRecording = useCallback((item) => {
-    setFeed((prev) => (prev.some((x) => x.key === item.key) ? prev : [{ ...item, session: true }, ...prev]));
+    setFeed((prev) =>
+      prev.some((x) => x.key === item.key)
+        ? prev
+        : [{ ...item, session: true, txStatus: item.txStatus || 'queued' }, ...prev],
+    );
   }, []);
 
   // Other people on the channel: keep their audio in the phone feed.

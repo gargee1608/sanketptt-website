@@ -133,7 +133,10 @@ export default function Hero() {
 
       <div className="wrap" style={{ width: 'min(100% - 40px, 1240px)' }}>
         <div className="hero-grid">
-          <PttPanel relay={relay} onRecorded={addRecording} />
+          <div className="hero-visuals">
+            <PttPanel relay={relay} onRecorded={addRecording} />
+            <PhoneMockup items={feed} onlineCount={relay.onlineCount} liveName={liveName} onTranscribe={transcribeNow} />
+          </div>
 
           <div className="hero-copy">
             <div className="badge">
@@ -151,8 +154,6 @@ export default function Hero() {
               and secure team channels — instantly.
             </p>
           </div>
-
-          <PhoneMockup items={feed} onlineCount={relay.onlineCount} liveName={liveName} onTranscribe={transcribeNow} />
         </div>
 
         <div className="feat-strip" aria-label="Key benefits">

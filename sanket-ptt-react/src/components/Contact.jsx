@@ -1,27 +1,40 @@
-// Formspree endpoint. Submissions are delivered to akshat@sanketptt.com
-// (the email on the Formspree account). Replace YOUR_FORM_ID with your form ID.
-const FORM_ENDPOINT = 'https://formspree.io/f/YOUR_FORM_ID';
+const CONTACT_API = import.meta.env.VITE_CONTACT_API_URL || '/api/contact';
 
 export default function Contact({ title }) {
   async function handleSubmit(e) {
     e.preventDefault();
     const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form).entries());
+    const button = form.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
 
     try {
-      const res = await fetch(FORM_ENDPOINT, {
+      const res = await fetch(CONTACT_API, {
         method: 'POST',
-        body: new FormData(form),
-        headers: { Accept: 'application/json' },
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: data.name,
+          email: data.email,
+          company: data.company,
+          message: data.message,
+        }),
       });
 
-      if (res.ok) {
+      const payload = await res.json().catch(() => ({}));
+
+      if (res.ok && payload.ok !== false) {
         form.reset();
         alert('Thanks! We will get back to you shortly.');
       } else {
-        alert('Something went wrong. Please email us at akshat@sanketptt.com.');
+        alert(payload.error || 'Something went wrong. Please email us at support@sanketptt.com.');
       }
     } catch (err) {
-      alert('Network error. Please email us at akshat@sanketptt.com.');
+      alert('Network error. Please email us at support@sanketptt.com.');
+    } finally {
+      if (button) button.disabled = false;
     }
   }
 

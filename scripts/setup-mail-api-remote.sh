@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Runs on the VPS after rsync. Installs deps, writes .env, starts PM2, proxies /api.
+set -euo pipefail
+
+MAIL_DIR="${MAIL_DIR:-/opt/sanketptt-website/mail-api}"
+cd "$MAIL_DIR"
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "Node.js is required on the VPS for the contact mail API." >&2
+  exit 1
+fi
+
+if ! command -v pm2 >/dev/null 2>&1; then
+  npm install -g pm2
+fi
+
+# Prefer lockfile when present; otherwise install from package.json.
+if [ -f package-lock.json ]; then
+  npm ci --omit=dev
+else
+  npm install --omit=dev
+fi
+
+umask 077
+cat > .env <<EOF
+SMTP_HOST=${SMTP_HOST}
+SMTP_PORT=${SMTP_PORT}
+SMTP_USE_TLS=true
+SMTP_SUPPORT_USER=${SMTP_SUPPORT_USER}
+SMTP_SUPPORT_PASSWORD=${SMTP_SUPPORT_PASSWORD}
+SMTP_SUPPORT_FROM_EMAIL=${SMTP_SUPPORT_FROM_EMAIL}
+SMTP_SUPPORT_TO=${SMTP_SUPPORT_TO}
+MAIL_API_PORT=3001
+MAIL_API_HOST=127.0.0.1
+EOF
+
+pm2 delete sanket-contact-mail >/dev/null 2>&1 || true
+pm2 start index.js --name sanket-contact-mail --cwd "$MAIL_DIR"
+pm2 save
+
+# Host nginx snippet (include from the sanketptt.com server block if needed)
+if [ -d /etc/nginx/snippets ]; then
+  cat > /etc/nginx/snippets/sanket-contact-api.conf <<'NGINX'
+location /api/ {
+    proxy_pass http://127.0.0.1:3001;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+NGINX
+fi
+
+# Docker sanket-web: inject /api proxy into existing default.conf when missing
+if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'sanket-web'; then
+  GATEWAY="$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}' 2>/dev/null || echo 172.17.0.1)"
+  if docker exec sanket-web test -f /etc/nginx/conf.d/default.conf; then
+    if ! docker exec sanket-web grep -q 'location /api/' /etc/nginx/conf.d/default.conf; then
+      docker exec sanket-web cp /etc/nginx/conf.d/default.conf /etc/nginx/conf.d/default.conf.bak-contact
+      docker exec -e GATEWAY="$GATEWAY" sanket-web sh -c 'python3 - <<'"'"'PY'"'"' || true
+import os, pathlib
+path = pathlib.Path("/etc/nginx/conf.d/default.conf")
+text = path.read_text()
+if "location /api/" in text:
+    raise SystemExit(0)
+gateway = os.environ.get("GATEWAY", "172.17.0.1")
+block = f"""
+    location /api/ {{
+        proxy_pass http://{gateway}:3001;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }}
+"""
+idx = text.find("location /")
+if idx == -1:
+    raise SystemExit("no location / found")
+path.write_text(text[:idx] + block + text[idx:])
+print("injected /api proxy into default.conf")
+PY'
+      if docker exec sanket-web nginx -t; then
+        docker exec sanket-web nginx -s reload || docker restart sanket-web
+      else
+        echo "nginx -t failed after /api inject; restoring backup"
+        docker exec sanket-web mv /etc/nginx/conf.d/default.conf.bak-contact /etc/nginx/conf.d/default.conf
+        docker exec sanket-web nginx -s reload || true
+      fi
+    fi
+  fi
+fi
+
+curl -fsS "http://127.0.0.1:3001/api/health" >/dev/null
+echo "Mail API is up on 127.0.0.1:3001"

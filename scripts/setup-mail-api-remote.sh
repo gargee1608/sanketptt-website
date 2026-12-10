@@ -14,7 +14,6 @@ if ! command -v pm2 >/dev/null 2>&1; then
   npm install -g pm2
 fi
 
-# Prefer lockfile when present; otherwise install from package.json.
 if [ -f package-lock.json ]; then
   npm ci --omit=dev
 else
@@ -58,37 +57,42 @@ if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'sanket-web'; then
   if docker exec sanket-web test -f /etc/nginx/conf.d/default.conf; then
     if ! docker exec sanket-web grep -q 'location /api/' /etc/nginx/conf.d/default.conf; then
       docker exec sanket-web cp /etc/nginx/conf.d/default.conf /etc/nginx/conf.d/default.conf.bak-contact
-      docker exec -e GATEWAY="$GATEWAY" sanket-web sh -c 'python3 - <<'"'"'PY'"'"' || true
-import os, pathlib
-path = pathlib.Path("/etc/nginx/conf.d/default.conf")
-text = path.read_text()
-if "location /api/" in text:
-    raise SystemExit(0)
-gateway = os.environ.get("GATEWAY", "172.17.0.1")
-block = f"""
-    location /api/ {{
-        proxy_pass http://{gateway}:3001;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }}
-"""
-idx = text.find("location /")
-if idx == -1:
-    raise SystemExit("no location / found")
-path.write_text(text[:idx] + block + text[idx:])
-print("injected /api proxy into default.conf")
-PY'
+      docker exec -e GATEWAY="$GATEWAY" sanket-web sh -c '
+        set -e
+        CONF=/etc/nginx/conf.d/default.conf
+        TMP=/tmp/default-contact.conf
+        GATEWAY="${GATEWAY:-172.17.0.1}"
+        awk -v gw="$GATEWAY" "
+          BEGIN { done=0 }
+          /location \\\/ \{/ && !done {
+            print \"    location /api/ {\"
+            print \"        proxy_pass http://\" gw \":3001;\"
+            print \"        proxy_http_version 1.1;\"
+            print \"        proxy_set_header Host \\$host;\"
+            print \"        proxy_set_header X-Real-IP \\$remote_addr;\"
+            print \"        proxy_set_header X-Forwarded-For \\$proxy_add_x_forwarded_for;\"
+            print \"        proxy_set_header X-Forwarded-Proto \\$scheme;\"
+            print \"    }\"
+            print \"\"
+            done=1
+          }
+          { print }
+        " "$CONF" > "$TMP"
+        mv "$TMP" "$CONF"
+      '
       if docker exec sanket-web nginx -t; then
         docker exec sanket-web nginx -s reload || docker restart sanket-web
+        echo "Injected /api proxy into sanket-web nginx"
       else
         echo "nginx -t failed after /api inject; restoring backup"
         docker exec sanket-web mv /etc/nginx/conf.d/default.conf.bak-contact /etc/nginx/conf.d/default.conf
         docker exec sanket-web nginx -s reload || true
       fi
+    else
+      echo "/api location already present in sanket-web nginx"
     fi
+  else
+    echo "sanket-web has no /etc/nginx/conf.d/default.conf — wire /api manually if needed"
   fi
 fi
 

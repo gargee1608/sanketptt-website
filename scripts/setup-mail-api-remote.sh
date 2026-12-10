@@ -51,46 +51,56 @@ location /api/ {
 NGINX
 fi
 
-# Docker sanket-web: inject /api proxy into existing default.conf when missing
+inject_api_proxy() {
+  local gateway="$1"
+  local src="$2"
+  local dest="$3"
+
+  if grep -q 'location /api/' "$src"; then
+    echo "/api location already present"
+    cp "$src" "$dest"
+    return 0
+  fi
+
+  awk -v gw="$gateway" '
+    BEGIN { done = 0 }
+    /location \/ \{/ && done == 0 {
+      print "    location /api/ {"
+      print "        proxy_pass http://" gw ":3001;"
+      print "        proxy_http_version 1.1;"
+      print "        proxy_set_header Host $host;"
+      print "        proxy_set_header X-Real-IP $remote_addr;"
+      print "        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;"
+      print "        proxy_set_header X-Forwarded-Proto $scheme;"
+      print "    }"
+      print ""
+      done = 1
+    }
+    { print }
+  ' "$src" > "$dest"
+}
+
+# Docker sanket-web: pull nginx conf to host, inject /api, copy back
 if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'sanket-web'; then
   GATEWAY="$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}' 2>/dev/null || echo 172.17.0.1)"
   if docker exec sanket-web test -f /etc/nginx/conf.d/default.conf; then
-    if ! docker exec sanket-web grep -q 'location /api/' /etc/nginx/conf.d/default.conf; then
+    TMP_SRC="$(mktemp)"
+    TMP_DST="$(mktemp)"
+    docker exec sanket-web cat /etc/nginx/conf.d/default.conf > "$TMP_SRC"
+    inject_api_proxy "$GATEWAY" "$TMP_SRC" "$TMP_DST"
+    if ! cmp -s "$TMP_SRC" "$TMP_DST"; then
       docker exec sanket-web cp /etc/nginx/conf.d/default.conf /etc/nginx/conf.d/default.conf.bak-contact
-      docker exec -e GATEWAY="$GATEWAY" sanket-web sh -c '
-        set -e
-        CONF=/etc/nginx/conf.d/default.conf
-        TMP=/tmp/default-contact.conf
-        GATEWAY="${GATEWAY:-172.17.0.1}"
-        awk -v gw="$GATEWAY" "
-          BEGIN { done=0 }
-          /location \\\/ \{/ && !done {
-            print \"    location /api/ {\"
-            print \"        proxy_pass http://\" gw \":3001;\"
-            print \"        proxy_http_version 1.1;\"
-            print \"        proxy_set_header Host \\$host;\"
-            print \"        proxy_set_header X-Real-IP \\$remote_addr;\"
-            print \"        proxy_set_header X-Forwarded-For \\$proxy_add_x_forwarded_for;\"
-            print \"        proxy_set_header X-Forwarded-Proto \\$scheme;\"
-            print \"    }\"
-            print \"\"
-            done=1
-          }
-          { print }
-        " "$CONF" > "$TMP"
-        mv "$TMP" "$CONF"
-      '
+      docker cp "$TMP_DST" sanket-web:/etc/nginx/conf.d/default.conf
       if docker exec sanket-web nginx -t; then
         docker exec sanket-web nginx -s reload || docker restart sanket-web
-        echo "Injected /api proxy into sanket-web nginx"
+        echo "Injected /api proxy into sanket-web nginx (gateway ${GATEWAY})"
       else
         echo "nginx -t failed after /api inject; restoring backup"
         docker exec sanket-web mv /etc/nginx/conf.d/default.conf.bak-contact /etc/nginx/conf.d/default.conf
         docker exec sanket-web nginx -s reload || true
       fi
-    else
-      echo "/api location already present in sanket-web nginx"
     fi
+    rm -f "$TMP_SRC" "$TMP_DST"
   else
     echo "sanket-web has no /etc/nginx/conf.d/default.conf — wire /api manually if needed"
   fi

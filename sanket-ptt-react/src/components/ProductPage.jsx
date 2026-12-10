@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { PRODUCTS } from '../products.js';
 
 const CHECK = (
@@ -16,13 +17,20 @@ const PLACEHOLDER = (
 
 function ProductCard({ product, index }) {
   const number = String(index + 1).padStart(2, '0');
+  const variants = product.variants?.length ? product.variants : null;
+  const [activeVariantId, setActiveVariantId] = useState(variants?.[0]?.id ?? null);
+  const activeVariant = variants?.find((v) => v.id === activeVariantId) ?? variants?.[0];
+  const image = activeVariant?.image || product.image;
+  const imageAlt = activeVariant
+    ? `${product.name} ${activeVariant.label}`
+    : product.name;
 
   return (
     <article className={`product-card${index % 2 ? ' reverse' : ''}`}>
       <div className="product-media">
         <div className="product-frame">
-          {product.image ? (
-            <img src={product.image} alt={product.name} loading="lazy" />
+          {image ? (
+            <img src={image} alt={imageAlt} loading="lazy" />
           ) : (
             <div className="product-placeholder">{PLACEHOLDER}</div>
           )}
@@ -35,6 +43,32 @@ function ProductCard({ product, index }) {
         <h3>{product.name}</h3>
         {product.tagline && <div className="product-tagline">{product.tagline}</div>}
         <p className="product-details">{product.details}</p>
+
+        {variants && (
+          <div className="product-block product-variants">
+            <div className="product-block-title">Units in this product</div>
+            <div className="product-variant-tabs" role="tablist" aria-label={`${product.name} units`}>
+              {variants.map((variant) => {
+                const selected = variant.id === activeVariant?.id;
+                return (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    className={`product-variant-tab${selected ? ' is-active' : ''}`}
+                    onClick={() => setActiveVariantId(variant.id)}
+                  >
+                    <span className="product-variant-label">{variant.label}</span>
+                    {variant.caption && (
+                      <span className="product-variant-caption">{variant.caption}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {product.features?.length > 0 && (
           <div className="product-block">

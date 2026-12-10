@@ -66,16 +66,47 @@ jobs:
             sanket-ptt-react/dist/ \
             "$SSH_TARGET:/opt/sanketptt-website/sanket-ptt-react/dist/"
 
-      - name: Fix ownership and restart web container
+      - name: Rsync contact mail API
         env:
           SSH_PORT: ${{ secrets.SSH_PORT || 22 }}
+          SSH_TARGET: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
+          RSYNC_RSH: ssh -i ~/.ssh/deploy_key -p ${{ secrets.SSH_PORT || 22 }} -o StrictHostKeyChecking=accept-new
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT}" -o StrictHostKeyChecking=accept-new \
+            "$SSH_TARGET" 'mkdir -p /opt/sanketptt-website/mail-api/scripts'
+          rsync -avz \
+            -e "$RSYNC_RSH" \
+            sanket-ptt-react/server/ \
+            "$SSH_TARGET:/opt/sanketptt-website/mail-api/"
+          rsync -avz \
+            -e "$RSYNC_RSH" \
+            scripts/setup-mail-api-remote.sh \
+            "$SSH_TARGET:/opt/sanketptt-website/mail-api/scripts/"
+
+      - name: Fix ownership, restart web, start mail API
+        env:
+          SSH_PORT: ${{ secrets.SSH_PORT || 22 }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SUPPORT_USER: ${{ secrets.SMTP_SUPPORT_USER }}
+          SMTP_SUPPORT_PASSWORD: ${{ secrets.SMTP_SUPPORT_PASSWORD }}
+          SMTP_SUPPORT_FROM_EMAIL: ${{ secrets.SMTP_SUPPORT_FROM_EMAIL }}
+          SMTP_SUPPORT_TO: ${{ secrets.SMTP_SUPPORT_TO }}
         run: |
           ssh -i ~/.ssh/deploy_key -p "${SSH_PORT}" -o StrictHostKeyChecking=accept-new \
             "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
-            'set -e
+            "set -e
             chown 1001:1001 /var/www/sanket/html/index.html
             chown 1001:1001 /var/www/sanket/html/assets/sanket-logo.jpg 2>/dev/null || true
             for f in /var/www/sanket/html/assets/index-*.js /var/www/sanket/html/assets/index-*.css; do
-              [ -e "$f" ] && chown 1001:1001 "$f"
+              [ -e \"\$f\" ] && chown 1001:1001 \"\$f\"
             done
-            docker restart sanket-web'
+            docker restart sanket-web
+            export SMTP_HOST='${SMTP_HOST}'
+            export SMTP_PORT='${SMTP_PORT}'
+            export SMTP_SUPPORT_USER='${SMTP_SUPPORT_USER}'
+            export SMTP_SUPPORT_PASSWORD='${SMTP_SUPPORT_PASSWORD}'
+            export SMTP_SUPPORT_FROM_EMAIL='${SMTP_SUPPORT_FROM_EMAIL}'
+            export SMTP_SUPPORT_TO='${SMTP_SUPPORT_TO}'
+            chmod +x /opt/sanketptt-website/mail-api/scripts/setup-mail-api-remote.sh
+            /opt/sanketptt-website/mail-api/scripts/setup-mail-api-remote.sh"

@@ -8,9 +8,21 @@ import Footer from './components/Footer.jsx';
 import ProductPage from './components/ProductPage.jsx';
 import FeaturesPage from './components/FeaturesPage.jsx';
 import ContactPage from './components/ContactPage.jsx';
+import LegalHubPage from './components/LegalHubPage.jsx';
+import PrivacyPage from './components/PrivacyPage.jsx';
+import TermsPage from './components/TermsPage.jsx';
+import SecurityPage from './components/SecurityPage.jsx';
 
 // URL hashes for the separate pages. Any other hash (e.g. #features) belongs to the home page.
-const PAGE_HASHES = { '#/product': 'product', '#/features': 'features', '#/contact': 'contact' };
+const PAGE_HASHES = {
+  '#/product': 'product',
+  '#/features': 'features',
+  '#/contact': 'contact',
+  '#/legal': 'legal',
+  '#/privacy': 'privacy',
+  '#/terms': 'terms',
+  '#/security': 'security',
+};
 const pageFromHash = () => PAGE_HASHES[window.location.hash] || 'home';
 
 export default function App() {
@@ -51,6 +63,10 @@ export default function App() {
       {page === 'product' && <ProductPage />}
       {page === 'features' && <FeaturesPage />}
       {page === 'contact' && <ContactPage />}
+      {page === 'legal' && <LegalHubPage />}
+      {page === 'privacy' && <PrivacyPage />}
+      {page === 'terms' && <TermsPage />}
+      {page === 'security' && <SecurityPage />}
       {page === 'home' && (
         <>
           <Hero />

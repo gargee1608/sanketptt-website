@@ -455,27 +455,118 @@ img,svg{display:block;max-width:100%}
 /* ===== CONTACT ===== */
 .contact{background:#f6faf6}
 .contact-grid{
-  display:grid;grid-template-columns:1fr 1.1fr;gap:28px;
-  background:rgba(255,255,255,.85);border:1px solid #fff;border-radius:32px;
+  display:grid;grid-template-columns:1fr 1.15fr;
+  background:#fff;border:1px solid #fff;border-radius:28px;
   box-shadow:var(--shadow);overflow:hidden;
 }
-.contact-info{padding:36px;background:linear-gradient(160deg,#1a4a78,#12335d);color:#fff}
-.contact-info h2{font-size:32px;letter-spacing:-.03em;margin:10px 0 12px}
-.contact-info p{color:#d4e4d8;margin-bottom:24px}
-.contact-info .row{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
-.contact-info .row span{font-size:14.5px;font-weight:600}
-.contact-form{padding:36px;display:grid;gap:14px}
-.contact-form label{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--navy)}
+.contact-info{
+  padding:36px 32px;color:#fff;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% 0%,rgba(52,150,82,.18),transparent 55%),
+    linear-gradient(165deg,#163a5f 0%,#12335d 45%,#0e2a4c 100%);
+}
+.contact-brand-pill{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:8px 16px 8px 8px;margin-bottom:18px;
+  border-radius:999px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.06);backdrop-filter:blur(6px);
+  font-size:13px;font-weight:700;color:#fff;
+}
+.contact-brand-pill img{
+  width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;
+}
+.contact-intro{
+  font-size:14px;line-height:1.6;color:rgba(212,228,216,.92);
+  margin-bottom:28px;max-width:36ch;
+}
+.contact-label{
+  display:flex;align-items:center;gap:10px;
+  font-size:11px;font-weight:800;letter-spacing:.12em;color:#9dcea8;
+  margin-bottom:10px;
+}
+.contact-label-line{
+  width:28px;height:2px;border-radius:2px;background:#9dcea8;flex:none;
+}
+.contact-info h2{
+  font-size:clamp(26px,3vw,34px);letter-spacing:-.03em;
+  margin:0 0 10px;line-height:1.15;color:#fff;
+}
+.contact-lead{
+  font-size:14.5px;line-height:1.55;color:rgba(212,228,216,.9);
+  margin-bottom:28px;max-width:40ch;
+}
+.contact-cards{display:grid;gap:12px}
+.contact-cards-emails{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.contact-card{
+  display:grid;gap:8px;
+  padding:16px;border-radius:16px;
+  background:rgba(8,28,52,.45);
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  color:#fff;text-decoration:none;
+  transition:border-color .15s,background .15s,transform .15s;
+}
+a.contact-card:hover{
+  border-color:rgba(157,206,168,.45);
+  background:rgba(8,28,52,.6);
+  transform:translateY(-1px);
+}
+.contact-card-wide{
+  grid-template-columns:auto 1fr;align-items:flex-start;gap:14px;
+}
+.contact-card-wide .contact-card-label,
+.contact-card-wide .contact-card-value{display:block}
+.contact-card-wide .contact-card-value{margin-top:4px}
+.contact-card-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;border-radius:10px;
+  background:rgba(52,150,82,.18);color:#9dcea8;
+}
+.contact-card-label{
+  font-size:10.5px;font-weight:800;letter-spacing:.08em;
+  text-transform:uppercase;color:#9dcea8;
+}
+.contact-card-value{
+  font-size:13.5px;font-weight:600;line-height:1.4;color:#fff;
+  word-break:break-word;
+}
+.contact-form{padding:40px 36px;display:grid;gap:16px;align-content:start}
+.contact-form-head{margin-bottom:4px}
+.contact-form-head h3{
+  font-size:clamp(22px,2.4vw,28px);letter-spacing:-.025em;
+  color:var(--navy);margin-bottom:6px;
+}
+.contact-form-head p{font-size:14.5px;color:var(--muted)}
+.contact-form label{display:grid;gap:7px;font-size:13px;font-weight:700;color:var(--navy)}
+.contact-form .req{color:var(--accent-hot)}
+.contact-form .label-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.contact-form .optional{
+  font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.02em;
+}
 .contact-form input,.contact-form textarea,.contact-form select{
-  width:100%;padding:13px 14px;border-radius:14px;
-  border:1px solid var(--line);background:#f6faf6;outline:none;
-  transition:border-color .15s,box-shadow .15s;
+  width:100%;padding:13px 14px;border-radius:12px;
+  border:1px solid var(--line);background:#f7faf7;outline:none;
+  color:var(--ink);font-weight:500;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+.contact-form input::placeholder,.contact-form textarea::placeholder{
+  color:#8a9aab;font-weight:500;
 }
 .contact-form input:focus,.contact-form textarea:focus,.contact-form select:focus{
-  border-color:#8fbf9a;box-shadow:0 0 0 4px rgba(40,103,60,.14);
+  border-color:#8fbf9a;background:#fff;box-shadow:0 0 0 4px rgba(40,103,60,.14);
 }
-.contact-form textarea{min-height:120px;resize:vertical}
+.contact-form textarea{min-height:130px;resize:vertical}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.contact-submit{width:100%;justify-self:stretch;border-radius:14px;margin-top:4px}
+.contact-privacy{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:12.5px;color:var(--muted);margin-top:2px;
+}
+.contact-privacy svg{color:var(--accent-hot);flex:none}
 
 /* ===== FOOTER ===== */
 footer{
@@ -506,6 +597,7 @@ footer a:hover{color:#fff}
   .feat-strip .feat:nth-child(n+3){border-top:1px solid rgba(160,190,170,.45)}
   .feat-strip .feat + .feat{border-left:none}
   .about-grid,.contact-grid{grid-template-columns:1fr}
+  .contact-cards-emails{grid-template-columns:1fr}
   .feature-grid,.price-grid{grid-template-columns:1fr 1fr}
   .price.featured{transform:none}
   .footer-grid{grid-template-columns:1fr 1fr}
@@ -522,6 +614,7 @@ footer a:hover{color:#fff}
   .feat-strip .feat,.feat-strip .feat:nth-child(odd){border:none;border-bottom:1px solid rgba(160,190,170,.45)}
   .feat-strip .feat:last-child{border-bottom:0}
   .feature-grid,.price-grid,.stat-row,.form-row,.footer-grid{grid-template-columns:1fr}
+  .contact-info,.contact-form{padding:28px 22px}
   .section{padding:64px 0}
 }
 </style>
@@ -813,34 +906,63 @@ footer a:hover{color:#fff}
     <div class="wrap">
       <div class="contact-grid">
         <div class="contact-info">
-          <div style="margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid rgba(183,208,190,.28)">
-            <div style="font-size:15px;font-weight:700;margin-bottom:8px">Canberra Vision AI Systems</div>
-            <p style="margin-bottom:0;font-size:14px">Sanket is designed for teams that need dependable communication, clear records and practical speech intelligence.</p>
+          <div class="contact-brand-pill">
+            <img src="assets/sanket-logo.jpg" width="28" height="28" alt="" />
+            <span>Canberra Vision AI</span>
           </div>
-          <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#b7d0be">CONTACT</div>
+          <p class="contact-intro">Sanket is designed for teams that need dependable communication, clear records and practical speech intelligence.</p>
+          <div class="contact-label"><span class="contact-label-line"></span>CONTACT</div>
           <h2>Ready to start talking?</h2>
-          <p>Tell us about your team and we’ll help you set up Sanket PTT for your channels.</p>
-          <div class="row">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9dcea8" stroke-width="2"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6" stroke-linecap="round"/></svg>
-            <span>akshat@sanketptt.com</span>
-          </div>
-          <div class="row">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9dcea8" stroke-width="2"><path d="M6 3h3l2 6-2 1a12 12 0 0 0 5 5l1-2 6 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg>
-            <span>+91 99982 99023</span>
-          </div>
-          <div class="row">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9dcea8" stroke-width="2"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-            <span>713 Samanvay Silver, Akota, Vadodara, Gujarat, India</span>
+          <p class="contact-lead">Tell us about your team and we’ll help you set up Sanket PTT for your channels.</p>
+          <div class="contact-cards">
+            <div class="contact-cards-emails">
+              <a class="contact-card" href="mailto:akshat@sanketptt.com">
+                <span class="contact-card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6" stroke-linecap="round"/></svg></span>
+                <span class="contact-card-value">akshat@sanketptt.com</span>
+              </a>
+              <a class="contact-card" href="mailto:support@sanketptt.com">
+                <span class="contact-card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6" stroke-linecap="round"/></svg></span>
+                <span class="contact-card-value">support@sanketptt.com</span>
+              </a>
+            </div>
+            <a class="contact-card contact-card-wide" href="tel:+919998299023">
+              <span class="contact-card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h3l2 6-2 1a12 12 0 0 0 5 5l1-2 6 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/></svg></span>
+              <span>
+                <span class="contact-card-label">Phone</span>
+                <span class="contact-card-value">+91 99982 99023</span>
+              </span>
+            </a>
+            <div class="contact-card contact-card-wide">
+              <span class="contact-card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+              <span>
+                <span class="contact-card-label">Office</span>
+                <span class="contact-card-value">713 Samanvay Silver, Akota, Vadodara, Gujarat, India</span>
+              </span>
+            </div>
           </div>
         </div>
         <form class="contact-form" action="#" method="post" onsubmit="event.preventDefault(); this.reset(); alert('Thanks! We will get back to you shortly.');">
-          <div class="form-row">
-            <label>Full name<input type="text" name="name" required /></label>
-            <label>Email<input type="email" name="email" required /></label>
+          <div class="contact-form-head">
+            <h3>Send us a message</h3>
+            <p>Share a few details and we’ll get back to you.</p>
           </div>
-          <label>Company<input type="text" name="company" /></label>
-          <label>Message<textarea name="message" required></textarea></label>
-          <button class="btn btn-primary" type="submit" style="justify-self:start">Send Message →</button>
+          <div class="form-row">
+            <label><span class="label-text">Full name <span class="req">*</span></span><input type="text" name="name" placeholder="Your full name" required /></label>
+            <label><span class="label-text">Email <span class="req">*</span></span><input type="email" name="email" placeholder="you@company.com" required /></label>
+          </div>
+          <label>
+            <span class="label-row">Company <span class="optional">Optional</span></span>
+            <input type="text" name="company" placeholder="Organisation or company name" />
+          </label>
+          <label><span class="label-text">Message <span class="req">*</span></span><textarea name="message" placeholder="Tell us about your team, channels, or questions…" required></textarea></label>
+          <button class="btn btn-primary contact-submit" type="submit">
+            Send Message
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <p class="contact-privacy">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            We use your details only to reply to your enquiry.
+          </p>
         </form>
       </div>
     </div>

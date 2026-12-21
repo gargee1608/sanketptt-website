@@ -34,7 +34,7 @@ export const PRODUCTS = [
     ],
     specs: [],
     price: '',
-    cta: 'Enquire now',
+    cta: 'Inquire Now',
   },
   {
     name: 'Sanket PTT Command',
@@ -50,15 +50,15 @@ export const PRODUCTS = [
     ],
     specs: [],
     price: '',
-    cta: 'Enquire now',
+    cta: 'Inquire Now',
   },
   {
-    name: 'Sanket SoundBridge',
+    name: 'Sanket Sound Bridge',
     tagline: 'Channel-connected hardware for live voice communication',
     image: '/assets/products/sanket-soundbridge.jpg',
     badge: '',
     details:
-      'Connect Sanket SoundBridge to your selected communication channel. Once connected, the channel is added to the SoundBridge device, allowing users to send and receive live voice communication through the assigned channel.',
+      'Connect Sanket Sound Bridge to your selected communication channel. Once connected, the channel is added to the Sound Bridge device, allowing users to send and receive live voice communication through the assigned channel.',
     features: [
       'Channel-based connectivity',
       'Live voice transmission',
@@ -66,7 +66,7 @@ export const PRODUCTS = [
     ],
     specs: [],
     price: '',
-    cta: 'Enquire now',
+    cta: 'Inquire Now',
   },
   {
     name: 'Sanket PTT Sound Bridge',
@@ -86,17 +86,17 @@ export const PRODUCTS = [
       {
         id: 'tx',
         label: 'TX',
-        caption: 'Transmitter · Audio Out',
+        caption: 'Audio Out',
         image: '/assets/products/sanket-ptt-sound-bridge-tx.jpg',
       },
       {
         id: 'rx',
         label: 'RX',
-        caption: 'Receiver · Audio In',
+        caption: 'Audio In',
         image: '/assets/products/sanket-ptt-sound-bridge-rx.jpg',
       },
     ],
     price: '',
-    cta: 'Enquire now',
+    cta: 'Inquire Now',
   },
 ];

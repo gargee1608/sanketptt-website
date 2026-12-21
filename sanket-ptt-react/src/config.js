@@ -1,6 +1,7 @@
 // Public demo channel hosted on the Relay (Virtual Radio) server.
 // Guests are turned away, so the site signs in with this relay account and joins the channel.
 export const RELAY_PUBLIC_CHANNEL_NAME = 'SANKET-PTT PUBLIC';
+export const RELAY_PUBLIC_CHANNEL_LABEL = 'Sanket PTT Public';
 export const RELAY_PUBLIC_CHANNEL_URL =
   'https://relay.canberravision.com/channel/SANKET-PTT%20PUBLIC';
 

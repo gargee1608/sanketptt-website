@@ -7,6 +7,7 @@ import Contact from './components/Contact.jsx';
 import Footer from './components/Footer.jsx';
 import ProductPage from './components/ProductPage.jsx';
 import FeaturesPage from './components/FeaturesPage.jsx';
+import VideoPage from './components/VideoPage.jsx';
 import ContactPage from './components/ContactPage.jsx';
 import LegalHubPage from './components/LegalHubPage.jsx';
 import PrivacyPage from './components/PrivacyPage.jsx';
@@ -17,6 +18,7 @@ import SecurityPage from './components/SecurityPage.jsx';
 const PAGE_HASHES = {
   '#/product': 'product',
   '#/features': 'features',
+  '#/video': 'video',
   '#/contact': 'contact',
   '#/legal': 'legal',
   '#/privacy': 'privacy',
@@ -62,6 +64,7 @@ export default function App() {
       <Nav page={page} onHome={goHome} />
       {page === 'product' && <ProductPage />}
       {page === 'features' && <FeaturesPage />}
+      {page === 'video' && <VideoPage />}
       {page === 'contact' && <ContactPage />}
       {page === 'legal' && <LegalHubPage />}
       {page === 'privacy' && <PrivacyPage />}

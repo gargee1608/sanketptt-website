@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { metaNow, recordingToItem, waveHeights } from '../lib/utils.js';
 import { saveRecording } from '../lib/recordingStore.js';
-import { RELAY_PUBLIC_CHANNEL_NAME } from '../config.js';
+import { RELAY_PUBLIC_CHANNEL_LABEL } from '../config.js';
 
 // Press-and-hold push-to-talk panel. Holding the button transmits live to the
 // relay channel and records audio; releasing it stops transmitting and saves
@@ -98,10 +98,7 @@ export default function PttPanel({ onRecorded, relay }) {
     <aside className="panel" id="ptt-panel" aria-label="PTT control panel">
       <div className="panel-top">
         <div className="ch-select">
-          <small>Channel:</small> {RELAY_PUBLIC_CHANNEL_NAME}
-          <svg width="12" height="8" viewBox="0 0 12 8">
-            <path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+          <small>Channel:</small> {RELAY_PUBLIC_CHANNEL_LABEL}
         </div>
         <span className="status-pill">
           <i></i>{relay.link === 'online' ? 'Online' : relay.link === 'error' ? 'Unavailable' : 'Connecting'}

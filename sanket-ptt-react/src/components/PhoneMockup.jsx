@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import TxCard from './TxCard.jsx';
-import { RELAY_PUBLIC_CHANNEL_NAME } from '../config.js';
+import { RELAY_PUBLIC_CHANNEL_LABEL } from '../config.js';
 
 // Phone preview of the live channel. Only one transmission plays at a time.
 export default function PhoneMockup({ items, onlineCount = null, liveName = '', onTranscribe }) {
@@ -32,14 +32,14 @@ export default function PhoneMockup({ items, onlineCount = null, liveName = '', 
           </div>
           <div className="phone-body">
             <div className="phone-ch">
-              <span>{RELAY_PUBLIC_CHANNEL_NAME}</span>
+              <span>{RELAY_PUBLIC_CHANNEL_LABEL}</span>
               <span className="on3">
                 <i></i>
                 {onlineCount == null ? '…' : `${onlineCount} Online`}
               </span>
             </div>
             <div className="pills">
-              <span className="on">{RELAY_PUBLIC_CHANNEL_NAME}</span>
+              <span className="on">{RELAY_PUBLIC_CHANNEL_LABEL}</span>
               <span>Management</span>
               <span>Support</span>
             </div>

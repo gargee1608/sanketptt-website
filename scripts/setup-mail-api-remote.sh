@@ -87,7 +87,19 @@ inject_api_proxy() {
   ' "$src" > "$dest"
 }
 
-curl -fsS "http://127.0.0.1:3001/api/health" >/dev/null
+# PM2 reports the process as online before Node finishes binding the port.
+mail_api_up=0
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  if curl -fsS "http://127.0.0.1:3001/api/health" >/dev/null; then
+    mail_api_up=1
+    break
+  fi
+  sleep 1
+done
+if [ "$mail_api_up" -ne 1 ]; then
+  echo "Mail API health check failed on 127.0.0.1:3001" >&2
+  exit 1
+fi
 echo "Mail API is up on 0.0.0.0:3001"
 
 if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'sanket-web'; then
